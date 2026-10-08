@@ -1,0 +1,403 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Artéria × Pressão Externa</title>
+<style>
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{
+    margin:0;width:100%;height:100%;overflow:hidden;
+    background:#07111c;color:#fff;
+    font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;
+  }
+  body{
+    background:
+      radial-gradient(circle at 50% 44%,rgba(96,26,38,.22),transparent 36%),
+      linear-gradient(180deg,#07111c 0%,#0b1724 100%);
+    touch-action:none;
+  }
+  #app{
+    position:relative;width:100%;height:100%;
+    display:flex;align-items:center;justify-content:center;
+    padding:max(10px,env(safe-area-inset-top))
+            max(10px,env(safe-area-inset-right))
+            max(16px,env(safe-area-inset-bottom))
+            max(10px,env(safe-area-inset-left));
+  }
+  canvas{
+    position:absolute;inset:0;width:100%;height:100%;
+  }
+
+  .value{
+    position:absolute;top:max(18px,env(safe-area-inset-top));
+    left:50%;transform:translateX(-50%);
+    z-index:2;
+    display:flex;align-items:baseline;gap:6px;
+    padding:9px 15px 10px;
+    border-radius:18px;
+    background:rgba(7,17,28,.52);
+    border:1px solid rgba(255,255,255,.09);
+    backdrop-filter:blur(12px);
+    -webkit-backdrop-filter:blur(12px);
+    box-shadow:0 8px 30px rgba(0,0,0,.20);
+    user-select:none;
+  }
+  .value strong{
+    font-size:clamp(28px,7vw,44px);
+    line-height:1;font-weight:800;letter-spacing:-.05em;
+    font-variant-numeric:tabular-nums;
+  }
+  .value span{
+    font-size:12px;color:rgba(255,255,255,.62);font-weight:650;
+  }
+
+  .control{
+    position:absolute;left:50%;
+    bottom:max(24px,calc(env(safe-area-inset-bottom) + 12px));
+    transform:translateX(-50%);
+    z-index:3;
+    width:min(86vw,650px);
+  }
+  input[type="range"]{
+    -webkit-appearance:none;appearance:none;
+    width:100%;height:40px;background:transparent;margin:0;
+  }
+  input[type="range"]::-webkit-slider-runnable-track{
+    height:7px;border-radius:99px;
+    background:linear-gradient(90deg,
+      rgba(255,255,255,.21) 0%,
+      rgba(255,255,255,.21) 50%,
+      rgba(255,220,105,.55) 50%,
+      rgba(255,220,105,.55) 75%,
+      rgba(255,103,121,.55) 75%,
+      rgba(255,103,121,.55) 100%);
+    box-shadow:inset 0 0 0 1px rgba(255,255,255,.08);
+  }
+  input[type="range"]::-moz-range-track{
+    height:7px;border-radius:99px;
+    background:linear-gradient(90deg,
+      rgba(255,255,255,.21) 0%,
+      rgba(255,255,255,.21) 50%,
+      rgba(255,220,105,.55) 50%,
+      rgba(255,220,105,.55) 75%,
+      rgba(255,103,121,.55) 75%,
+      rgba(255,103,121,.55) 100%);
+  }
+  input[type="range"]::-webkit-slider-thumb{
+    -webkit-appearance:none;
+    width:30px;height:30px;border-radius:50%;
+    margin-top:-11.5px;
+    background:#fff;
+    border:4px solid rgba(255,255,255,.35);
+    box-shadow:0 4px 18px rgba(0,0,0,.38),0 0 0 1px rgba(0,0,0,.10);
+  }
+  input[type="range"]::-moz-range-thumb{
+    width:24px;height:24px;border-radius:50%;
+    background:#fff;border:3px solid rgba(255,255,255,.35);
+    box-shadow:0 4px 18px rgba(0,0,0,.38);
+  }
+  .marks{
+    position:relative;height:0;pointer-events:none;
+  }
+  .mark{
+    position:absolute;top:-27px;width:1px;height:11px;
+    background:rgba(255,255,255,.35);
+  }
+  .m80{left:50%}
+  .m120{left:75%}
+
+  @media (max-height:540px){
+    .value{top:10px}
+    .control{bottom:12px}
+  }
+</style>
+</head>
+<body>
+<div id="app">
+  <canvas id="c"></canvas>
+
+  <div class="value">
+    <strong id="pv">60</strong><span>mmHg</span>
+  </div>
+
+  <div class="control">
+    <div class="marks">
+      <i class="mark m80"></i>
+      <i class="mark m120"></i>
+    </div>
+    <input id="pressure" type="range" min="0" max="160" value="60" step="1" aria-label="Pressão externa">
+  </div>
+</div>
+
+<script>
+(() => {
+  const canvas = document.getElementById('c');
+  const ctx = canvas.getContext('2d', {alpha:true});
+  const slider = document.getElementById('pressure');
+  const pv = document.getElementById('pv');
+
+  let W=0,H=0,dpr=1;
+  let pExt=+slider.value;
+  let last=performance.now();
+  let phase=0;
+  let particles=[];
+  let rings=[];
+  let prevOpen=false;
+
+  const rand=(a,b)=>a+Math.random()*(b-a);
+  const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
+  const smoothstep=(a,b,x)=>{
+    x=clamp((x-a)/(b-a),0,1);
+    return x*x*(3-2*x);
+  };
+
+  function resize(){
+    dpr=Math.min(window.devicePixelRatio||1,2);
+    W=innerWidth; H=innerHeight;
+    canvas.width=Math.round(W*dpr);
+    canvas.height=Math.round(H*dpr);
+    canvas.style.width=W+'px';
+    canvas.style.height=H+'px';
+    ctx.setTransform(dpr,0,0,dpr,0,0);
+  }
+
+  // Curva arterial 80–120 mmHg, com subida sistólica rápida e queda diastólica suave.
+  function arterialPressure(phi){
+    const x=(phi%(Math.PI*2))/(Math.PI*2);
+    let pulse;
+    if(x < 0.14){
+      pulse = 0.5 - 0.5*Math.cos(Math.PI*x/0.14);
+    } else {
+      pulse = Math.exp(-(x-0.14)/0.22);
+    }
+    // pequena incisura dicrótica visual
+    const notch = 0.055*Math.exp(-Math.pow((x-0.42)/0.045,2));
+    return 80 + 40*clamp(pulse-notch,0,1);
+  }
+
+  function wallShape(xn, cy, halfOuter, halfInner, jitter){
+    const taper=1-0.055*Math.cos(xn*Math.PI*2);
+    const yTopOuter=cy-halfOuter*taper+jitter;
+    const yBotOuter=cy+halfOuter*taper+jitter;
+    const yTopInner=cy-halfInner*taper+jitter;
+    const yBotInner=cy+halfInner*taper+jitter;
+    return {yTopOuter,yBotOuter,yTopInner,yBotInner};
+  }
+
+  function emitRing(x,y,intensity){
+    rings.push({x,y,r:6,a:0.55*intensity,life:1});
+  }
+
+  function spawnParticles(count, cy, lumen){
+    for(let i=0;i<count;i++){
+      particles.push({
+        x:rand(-40,W*0.15),
+        y:cy+rand(-lumen*0.55,lumen*0.55),
+        s:rand(0.8,1.6),
+        r:rand(1.1,2.4),
+        a:rand(.35,.8)
+      });
+    }
+  }
+
+  slider.addEventListener('input',()=>{
+    pExt=+slider.value;
+    pv.textContent=Math.round(pExt);
+    if(navigator.vibrate && pExt>=80 && pExt<=120 && Math.random()<0.12){
+      navigator.vibrate(8);
+    }
+  });
+
+  function draw(now){
+    const dt=Math.min((now-last)/1000,0.04); last=now;
+    phase += dt*2*Math.PI*1.12; // ~67 bpm
+
+    ctx.clearRect(0,0,W,H);
+
+    const cy=H*0.48;
+    const pArt=arterialPressure(phase);
+    const minDim=Math.min(W,H);
+    const vesselHalfOuter=clamp(minDim*0.105,38,88);
+
+    // Transmural pressure governs opening.
+    const transmural=pArt-pExt;
+    let openFactor;
+    if(pExt>=120){
+      // Fully occluded, but wall still shows small pulsatile deformation.
+      openFactor=0.035 + 0.020*((pArt-80)/40);
+    } else if(pExt>=80){
+      // Opens only when intra-arterial pressure exceeds external pressure.
+      openFactor=0.035 + 0.86*smoothstep(0,22,transmural);
+    } else {
+      // Always patent, with normal compliance-driven pulsation.
+      const base=0.68 + 0.13*(1-pExt/80);
+      openFactor=base + 0.17*((pArt-80)/40);
+    }
+    openFactor=clamp(openFactor,0.025,0.98);
+
+    const transition=(pExt>=80 && pExt<120);
+    const isOpen=transmural>1 && transition;
+    const nearThreshold=transition ? Math.exp(-Math.pow(transmural/8,2)) : 0;
+    const flutter=transition && isOpen
+      ? nearThreshold*Math.sin(phase*12.8)*Math.min(6,W*0.009)
+      : 0;
+
+    if(transition && isOpen && !prevOpen){
+      emitRing(W*0.50,cy,1);
+      emitRing(W*0.54,cy,0.7);
+    }
+    prevOpen=isOpen;
+
+    // Subtle tissue glow.
+    const glow=ctx.createRadialGradient(W/2,cy,0,W/2,cy,Math.max(W,H)*0.55);
+    glow.addColorStop(0,'rgba(126,29,46,.18)');
+    glow.addColorStop(.48,'rgba(42,18,30,.07)');
+    glow.addColorStop(1,'rgba(0,0,0,0)');
+    ctx.fillStyle=glow; ctx.fillRect(0,0,W,H);
+
+    // Soft external compression field.
+    const compression=clamp(pExt/160,0,1);
+    ctx.save();
+    ctx.globalAlpha=.10 + .20*compression;
+    const cg=ctx.createLinearGradient(0,cy-vesselHalfOuter*2.5,0,cy+vesselHalfOuter*2.5);
+    cg.addColorStop(0,'rgba(93,177,255,0)');
+    cg.addColorStop(.32,'rgba(93,177,255,.34)');
+    cg.addColorStop(.5,'rgba(93,177,255,.08)');
+    cg.addColorStop(.68,'rgba(93,177,255,.34)');
+    cg.addColorStop(1,'rgba(93,177,255,0)');
+    ctx.fillStyle=cg;
+    ctx.fillRect(0,cy-vesselHalfOuter*2.7,W,vesselHalfOuter*5.4);
+    ctx.restore();
+
+    const halfInner=Math.max(1.4,vesselHalfOuter*0.72*openFactor);
+
+    // Build vessel outer wall and lumen using many samples for organic geometry.
+    const n=72;
+    const topOuter=[], botOuter=[], topInner=[], botInner=[];
+    for(let i=0;i<=n;i++){
+      const x=i/n*W;
+      const xn=i/n;
+      const localFlutter=flutter*Math.sin(xn*Math.PI*4.2 + phase*16) *
+                         Math.pow(Math.sin(Math.PI*xn),2);
+      const s=wallShape(xn,cy,vesselHalfOuter,halfInner,localFlutter);
+      topOuter.push([x,s.yTopOuter]);
+      botOuter.push([x,s.yBotOuter]);
+      topInner.push([x,s.yTopInner]);
+      botInner.push([x,s.yBotInner]);
+    }
+
+    function pathBetween(a,b){
+      ctx.beginPath();
+      ctx.moveTo(a[0][0],a[0][1]);
+      for(let i=1;i<a.length;i++) ctx.lineTo(a[i][0],a[i][1]);
+      for(let i=b.length-1;i>=0;i--) ctx.lineTo(b[i][0],b[i][1]);
+      ctx.closePath();
+    }
+
+    // Outer arterial wall.
+    pathBetween(topOuter,botOuter);
+    const wallGrad=ctx.createLinearGradient(0,cy-vesselHalfOuter,0,cy+vesselHalfOuter);
+    wallGrad.addColorStop(0,'#e55b67');
+    wallGrad.addColorStop(.22,'#9f2738');
+    wallGrad.addColorStop(.50,'#631628');
+    wallGrad.addColorStop(.78,'#a52a3c');
+    wallGrad.addColorStop(1,'#e35c66');
+    ctx.fillStyle=wallGrad;
+    ctx.shadowColor='rgba(255,67,91,.20)';
+    ctx.shadowBlur=24;
+    ctx.fill();
+    ctx.shadowBlur=0;
+
+    // Lumen cut-out.
+    pathBetween(topInner,botInner);
+    const bloodGrad=ctx.createLinearGradient(0,cy-halfInner,0,cy+halfInner);
+    bloodGrad.addColorStop(0,'#7d1023');
+    bloodGrad.addColorStop(.45,'#d91f3b');
+    bloodGrad.addColorStop(.55,'#c81832');
+    bloodGrad.addColorStop(1,'#670c1d');
+    ctx.fillStyle=bloodGrad;
+    ctx.fill();
+
+    // Inner wall highlights.
+    ctx.lineWidth=1.2;
+    ctx.strokeStyle='rgba(255,183,179,.38)';
+    ctx.beginPath();
+    topInner.forEach((p,i)=>i?ctx.lineTo(p[0],p[1]):ctx.moveTo(p[0],p[1]));
+    ctx.stroke();
+    ctx.strokeStyle='rgba(255,130,136,.22)';
+    ctx.beginPath();
+    botInner.forEach((p,i)=>i?ctx.lineTo(p[0],p[1]):ctx.moveTo(p[0],p[1]));
+    ctx.stroke();
+
+    // Flow particles. Turbulent in 80–120, smooth below 80, absent >120.
+    let flowStrength=0;
+    if(pExt<80) flowStrength=.8 + .9*((pArt-80)/40);
+    else if(transition && isOpen) flowStrength=.5 + 1.3*smoothstep(0,20,transmural);
+
+    if(flowStrength>0 && particles.length<110 && Math.random()<0.65){
+      spawnParticles(transition?2:1,cy,halfInner);
+    }
+
+    ctx.save();
+    ctx.beginPath();
+    ctx.rect(0,cy-halfInner*1.02,W,halfInner*2.04);
+    ctx.clip();
+    for(let i=particles.length-1;i>=0;i--){
+      const p=particles[i];
+      p.x += dt*(80+115*flowStrength)*p.s;
+      if(transition){
+        p.y += Math.sin(phase*11 + p.x*.045)*dt*55*nearThreshold;
+      }else{
+        p.y += (cy-p.y)*dt*0.45;
+      }
+      if(p.x>W+20 || Math.abs(p.y-cy)>halfInner*1.2){
+        particles.splice(i,1); continue;
+      }
+      ctx.globalAlpha=p.a;
+      ctx.fillStyle='rgba(255,210,196,.9)';
+      ctx.beginPath();ctx.arc(p.x,p.y,p.r,0,Math.PI*2);ctx.fill();
+    }
+    ctx.restore(); ctx.globalAlpha=1;
+
+    // Korotkoff-like visual wave rings only during intermittent opening.
+    for(let i=rings.length-1;i>=0;i--){
+      const r=rings[i];
+      r.life-=dt*1.65;
+      r.r+=dt*72;
+      if(r.life<=0){rings.splice(i,1);continue}
+      ctx.globalAlpha=r.a*r.life;
+      ctx.strokeStyle='rgba(255,220,102,.95)';
+      ctx.lineWidth=2;
+      ctx.beginPath();ctx.arc(r.x,r.y,r.r,0,Math.PI*2);ctx.stroke();
+    }
+    ctx.globalAlpha=1;
+
+    // Tiny systolic/diastolic visual reference marks next to slider area.
+    const guideX=W*0.93;
+    const scaleTop=H*0.26, scaleBot=H*0.68;
+    const yFor=v=>scaleBot-(v/160)*(scaleBot-scaleTop);
+    if(W>520){
+      ctx.lineWidth=1;
+      ctx.strokeStyle='rgba(255,255,255,.12)';
+      [80,120].forEach(v=>{
+        const y=yFor(v);
+        ctx.beginPath();ctx.moveTo(guideX-9,y);ctx.lineTo(guideX+9,y);ctx.stroke();
+      });
+      ctx.fillStyle='rgba(255,255,255,.30)';
+      ctx.font='600 10px system-ui';
+      ctx.textAlign='left';
+      ctx.fillText('120',guideX+14,yFor(120)+3);
+      ctx.fillText('80',guideX+14,yFor(80)+3);
+    }
+
+    requestAnimationFrame(draw);
+  }
+
+  window.addEventListener('resize',resize,{passive:true});
+  resize();
+  requestAnimationFrame(draw);
+})();
+</script>
+</body>
+</html>
