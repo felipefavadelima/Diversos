@@ -1,0 +1,190 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#111e57">
+<title>DFT interativa — janela e vazamento espectral</title>
+<style>
+:root{color-scheme:light;--navy:#121f5d;--blue:#195ac9;--orange:#eb6a40;--ink:#14213a;--muted:#697894;--border:#dce5f2;--bg:#f4f7fc;--white:#fff}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;color:var(--ink);background:var(--bg)}
+body{padding-bottom:env(safe-area-inset-bottom)}
+.topbar{height:7px;background:linear-gradient(105deg,#12126d 0 89%,#ffe100 89%)}
+main{max-width:980px;margin:auto;padding:16px 17px 25px}
+header{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin-bottom:15px}
+h1{font-size:clamp(23px,4vw,31px);letter-spacing:-.045em;color:#111b50;line-height:1.07;margin:0;font-weight:790}
+.formula{background:#e8effe;color:#224ca6;border:1px solid #d4e1fb;padding:8px 12px;border-radius:10px;font-size:14px;line-height:1.3;font-weight:630;max-width:100%}
+.choice{display:flex;gap:7px;margin-bottom:11px;align-items:center}
+.choice button{appearance:none;border:1px solid #d7e0ef;background:white;min-height:44px;border-radius:10px;padding:10px 14px;font-size:14px;color:#40536f;font-weight:700;cursor:pointer;flex:1;transition:background .15s,border-color .15s}
+.choice button[aria-pressed="true"]{border-color:#477edf;background:#e7efff;color:#174aa9;box-shadow:inset 0 0 0 1px #477edf}
+.controls{background:var(--white);border:1px solid var(--border);padding:13px 16px;border-radius:14px;margin-bottom:11px;display:grid;grid-template-columns:1fr 1fr auto;gap:18px;align-items:center;box-shadow:0 2px 12px #213b6108}
+.control{min-width:0}
+.control .line{display:flex;justify-content:space-between;gap:6px;align-items:baseline;margin-bottom:7px}
+.control label{font-size:13px;color:#465977;font-weight:700}
+.control output{color:#174bb1;font-variant-numeric:tabular-nums;font-weight:800;font-size:17px}
+input[type=range]{width:100%;height:26px;margin:0;accent-color:var(--blue);cursor:pointer}
+.presets{display:flex;gap:6px;align-items:center;justify-content:flex-end}
+.presets button{border:1px solid var(--border);background:white;border-radius:9px;padding:10px;font-weight:750;color:#3a4d69;min-height:44px;cursor:pointer;white-space:nowrap}
+.presets button[aria-pressed="true"]{background:#e9f0ff;border-color:#76a0ed;color:#1653b3}
+.plot{background:var(--white);border:1px solid var(--border);border-radius:14px;overflow:hidden;margin-bottom:11px;box-shadow:0 2px 12px #213b6108}
+.plot-head{padding:12px 16px 0;display:flex;align-items:center;gap:8px;justify-content:space-between}
+h2{margin:0;font-size:16px;letter-spacing:-.015em;font-weight:770;color:#18284a}
+.minor{font-size:12px;color:var(--muted);text-align:right}
+.canvas-wrap{padding:2px 8px 7px}
+canvas{display:block;width:100%;height:230px}
+#signal{touch-action:none;cursor:grab}
+#signal:active{cursor:grabbing}
+#spectrum{height:215px}
+.foot{padding:0 16px 12px;display:flex;justify-content:space-between;gap:10px;color:#697894;font-size:12px;align-items:center}
+.foot strong{color:#164aab}
+.swatches{display:flex;gap:12px;flex-wrap:wrap}
+.swatches span{display:inline-flex;gap:5px;align-items:center}
+.swatches i{display:inline-block;height:3px;width:14px;border-radius:2px;background:var(--blue)}
+.swatches i.orange{background:var(--orange)}
+small.hint{display:block;text-align:center;font-size:12px;color:#697894;margin:3px 0 0}
+@media(max-width:720px){main{padding:13px 11px 22px}.controls{gap:13px;grid-template-columns:1fr 1fr}.presets{grid-column:1/-1;justify-content:center}.presets button{flex:1;max-width:190px}.formula{font-size:13px}canvas{height:228px}#spectrum{height:220px}}
+@media(max-width:420px){header{gap:9px;margin-bottom:11px}h1{font-size:23px}.formula{font-size:12px;width:100%;text-align:center;padding:7px}.controls{padding:11px;gap:11px}.plot-head{padding:11px 12px 0}h2{font-size:15px}.minor{font-size:11px}.foot{padding:1px 11px 11px;font-size:11px}canvas{height:220px}#spectrum{height:210px}.swatches{gap:7px}.choice button{font-size:13px;padding:9px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="topbar"></div>
+<main>
+<header><h1>DFT da janela</h1><div class="formula" id="formula">x[n] = cos(πn/5)</div></header>
+<div class="choice" role="group" aria-label="Escolher sinal">
+ <button id="mode-one" type="button" aria-pressed="true">1 senoide</button>
+ <button id="mode-two" type="button" aria-pressed="false">2 senoides não harmônicas</button>
+</div>
+<section class="controls" aria-label="Controles da janela">
+ <div class="control"><div class="line"><label for="position">Início</label><output id="position-value" for="position">20</output></div><input type="range" id="position" min="0" max="150" step="1" value="20" aria-label="Amostra inicial"></div>
+ <div class="control"><div class="line"><label for="size">Pontos (N)</label><output id="size-value" for="size">50</output></div><input type="range" id="size" min="10" max="200" step="1" value="50" aria-label="Tamanho da janela em amostras"></div>
+ <div class="presets" role="group" aria-label="Tamanhos de exemplo"><button id="p50" type="button" aria-pressed="true">50 pontos</button><button id="p55" type="button" aria-pressed="false">55 pontos</button></div>
+</section>
+<section class="plot" aria-label="Gráfico do sinal">
+ <div class="plot-head"><h2>Sinal x[n] <span style="font-weight:500;color:#8590a5">· 200 amostras</span></h2><span class="minor" id="range-label">n = 20–69</span></div>
+ <div class="canvas-wrap"><canvas id="signal" aria-label="Gráfico de x[n], com janela selecionada que pode ser arrastada" role="img"></canvas></div>
+ <div class="foot"><span>Arraste a faixa para movê-la</span><span class="swatches"><span><i></i>sinal</span><span><i class="orange"></i>janela</span></span></div>
+</section>
+<section class="plot" aria-label="Gráfico da DFT da janela">
+ <div class="plot-head"><h2>Módulo da DFT</h2><span class="minor" id="resolution">Δω = 0,126 rad/amostra</span></div>
+ <div class="canvas-wrap"><canvas id="spectrum" role="img" aria-label="Módulo unilateral da DFT da janela escolhida, com frequência em rad por amostra"></canvas></div>
+ <div class="foot"><span id="comment">5 períodos completos</span><span>ω (rad/amostra)</span></div>
+</section>
+<small class="hint">Alterar o tamanho ou a posição atualiza a DFT imediatamente.</small>
+</main>
+<script>
+(()=>{'use strict';
+ const TOTAL=200, W1=Math.PI/5, W2=Math.PI*Math.sqrt(3)/5;
+ const $=s=>document.getElementById(s);
+ const state={mode:1,start:20,N:50};
+ const els={pos:$('position'),size:$('size'),posVal:$('position-value'),sizeVal:$('size-value'),modeOne:$('mode-one'),modeTwo:$('mode-two'),p50:$('p50'),p55:$('p55'),formula:$('formula'),range:$('range-label'),resolution:$('resolution'),comment:$('comment'),signal:$('signal'),spectrum:$('spectrum')};
+ const signalAt=n=>Math.cos(W1*n)+(state.mode===2?0.7*Math.cos(W2*n):0);
+ const clamp=(x,a,b)=>Math.min(b,Math.max(a,x));
+ const format=(x,d=3)=>x.toFixed(d).replace('.',',');
+ function resizeCanvas(canvas){
+   const dpr=Math.min(3,window.devicePixelRatio||1), box=canvas.getBoundingClientRect();
+   const w=Math.max(1,box.width),h=Math.max(1,box.height);
+   const cw=Math.round(w*dpr),ch=Math.round(h*dpr);
+   if(canvas.width!==cw||canvas.height!==ch){canvas.width=cw;canvas.height=ch;}
+   const c=canvas.getContext('2d');c.setTransform(dpr,0,0,dpr,0,0);return{c,w,h};
+ }
+ function line(c,pts,color,width=1.7){if(!pts.length)return;c.beginPath();pts.forEach(([x,y],i)=>i?c.lineTo(x,y):c.moveTo(x,y));c.strokeStyle=color;c.lineWidth=width;c.lineJoin='round';c.lineCap='round';c.stroke();}
+ function text(c,s,x,y,{size=11,color='#6b7892',align='center',weight='500'}={}){c.fillStyle=color;c.textAlign=align;c.textBaseline='middle';c.font=`${weight} ${size}px system-ui,-apple-system,Segoe UI,sans-serif`;c.fillText(s,x,y);}
+ const coords={left:48,right:17,top:24,bottom:30};
+ function axes(c,w,h,{left=48,right=17,top=24,bottom=30,xTicks=[],yTicks=[],xmin=0,xmax=1,ymin=-1,ymax=1}){
+   const pw=w-left-right,ph=h-top-bottom;
+   const xp=v=>left+(v-xmin)/(xmax-xmin)*pw,yp=v=>top+(ymax-v)/(ymax-ymin)*ph;
+   c.clearRect(0,0,w,h);c.strokeStyle='#eaf0f8';c.lineWidth=1;
+   for(const [y] of yTicks){const yy=yp(y);c.beginPath();c.moveTo(left,yy);c.lineTo(w-right,yy);c.stroke();}
+   c.strokeStyle='#a7b5ca';c.beginPath();c.moveTo(left,top);c.lineTo(left,h-bottom);c.lineTo(w-right,h-bottom);c.stroke();
+   for(const [x,l] of xTicks){const xx=xp(x);c.strokeStyle='#a4afc0';c.beginPath();c.moveTo(xx,h-bottom);c.lineTo(xx,h-bottom+4);c.stroke();text(c,l,xx,h-bottom+15);}
+   for(const [y,l] of yTicks){text(c,l,left-10,yp(y),{align:'right'});}
+   return{xp,yp,left,right,top,bottom,pw,ph};
+ }
+ function drawSignal(){
+   const{c,w,h}=resizeCanvas(els.signal);
+   const samples=Array.from({length:TOTAL},(_,n)=>signalAt(n));
+   const amplitude=state.mode===1?1.25:2.0;
+   const tickN=w<390?[0,50,100,150,199]:[0,25,50,75,100,125,150,175,199];
+   const grid=axes(c,w,h,{...coords,left:43,right:15,top:24,bottom:30,xTicks:tickN.map(x=>[x,String(x)]),yTicks:[[-Math.floor(amplitude),'−'+Math.floor(amplitude)],[0,'0'],[Math.floor(amplitude),String(Math.floor(amplitude))]],xmin:0,xmax:199,ymin:-amplitude,ymax:amplitude});
+   const{xp,yp}=grid;
+   const left=xp(Math.max(0,state.start-0.5)),right=xp(Math.min(199,state.start+state.N-0.5));
+   c.fillStyle='rgba(235,106,64,0.105)';c.fillRect(left,grid.top,right-left,grid.ph);
+   c.save();c.strokeStyle='#ed7e5a';c.lineWidth=1.5;c.setLineDash([5,4]);for(const xx of[left,right]){c.beginPath();c.moveTo(xx,grid.top);c.lineTo(xx,h-grid.bottom);c.stroke();}c.restore();
+   const all=samples.map((y,n)=>[xp(n),yp(y)]);line(c,all,'#195ac9',1.8);
+   line(c,samples.slice(state.start,state.start+state.N).map((y,j)=>[xp(state.start+j),yp(y)]),'#e76540',2.4);
+   const l=Math.max(0,state.start+state.N-1);
+   if(right-left>48){
+     c.fillStyle='rgba(255,255,255,.87)';const m=(left+right)/2; c.fillRect(m-21,grid.top+1,42,18);text(c,`N=${state.N}`,m,grid.top+10,{size:11,color:'#c64f2e',weight:'700'});
+   }
+   c.fillStyle='#e76540'; c.fillRect(right-3,grid.top+grid.ph/2-13,6,26);
+   els.signal.dataset.left=grid.left;els.signal.dataset.right=(w-grid.right);els.signal.dataset.width=grid.pw;
+ }
+ function dft(){
+   const out=[];const N=state.N;
+   for(let k=0;k<=Math.floor(N/2);k++){
+     let real=0,imag=0;
+     for(let r=0;r<N;r++){const x=signalAt(state.start+r),phase=2*Math.PI*k*r/N;real+=x*Math.cos(phase);imag-=x*Math.sin(phase);}
+     const oneSided=(k===0||(N%2===0&&k===N/2))?1:2;
+     out.push({k,w:2*Math.PI*k/N,mag:Math.hypot(real,imag)*oneSided/N});
+   }
+   return out;
+ }
+ function drawSpectrum(){
+   const{c,w,h}=resizeCanvas(els.spectrum);
+   const bins=dft();let max=Math.max(...bins.map(d=>d.mag));const ymax=Math.max(1.16,Math.ceil(max*1.24*10)/10);
+   const grid=axes(c,w,h,{left:43,right:18,top:24,bottom:32,xmin:0,xmax:Math.PI,ymin:0,ymax,
+     xTicks:[[0,'0'],[Math.PI/4,'π/4'],[Math.PI/2,'π/2'],[3*Math.PI/4,'3π/4'],[Math.PI,'π']],
+     yTicks:[[0,'0'],[ymax/2,format(ymax/2,1)],[ymax,format(ymax,1)]]});
+   const {xp,yp}=grid;
+   const markers=[{w:W1,name:'ω₁',color:'#195ac9'}];if(state.mode===2)markers.push({w:W2,name:'ω₂',color:'#d87528'});
+   c.save();c.setLineDash([5,4]);c.lineWidth=1.35;
+   markers.forEach(({w:ww,color,name})=>{let x=xp(ww);c.strokeStyle=color+'aa';c.beginPath();c.moveTo(x,grid.top);c.lineTo(x,h-grid.bottom);c.stroke();text(c,name,x+4,grid.top+9,{size:11,color,align:'left',weight:'700'});});c.restore();
+   const space=2*Math.PI/state.N/Math.PI*grid.pw;
+   for(const b of bins){let x=xp(b.w),y=yp(b.mag);c.beginPath();c.moveTo(x,yp(0));c.lineTo(x,y);c.strokeStyle='#e56941';c.lineWidth=space<8?1.3:2.0;c.stroke();if(space>7){c.beginPath();c.arc(x,y,space>14?3.7:2.4,0,2*Math.PI);c.fillStyle='#e56941';c.fill();}}
+ }
+ function update(){
+   state.start=clamp(state.start,0,TOTAL-state.N);
+   els.pos.max=TOTAL-state.N;
+   els.pos.value=state.start;els.size.value=state.N;
+   els.posVal.textContent=String(state.start);els.sizeVal.textContent=String(state.N);
+   els.range.textContent=`n = ${state.start}–${state.start+state.N-1}`;
+   els.resolution.textContent=`Δω = ${format(2*Math.PI/state.N)} rad/amostra`;
+   els.formula.textContent=state.mode===1?'x[n] = cos(πn/5)':'x[n] = cos(πn/5) + 0,7 cos(√3 πn/5)';
+   const aligned=state.N%10===0;
+   els.comment.textContent=state.mode===1?(aligned?`${state.N/10} períodos completos · sem vazamento`:'Vazamento espectral entre bins'):'2 frequências não harmônicas · vazamento espectral';
+   els.modeOne.setAttribute('aria-pressed',state.mode===1);els.modeTwo.setAttribute('aria-pressed',state.mode===2);
+   els.p50.setAttribute('aria-pressed',state.N===50);els.p55.setAttribute('aria-pressed',state.N===55);
+   drawSignal();drawSpectrum();
+ }
+ els.pos.addEventListener('input',()=>{state.start=+els.pos.value;update()});
+ els.size.addEventListener('input',()=>{state.N=+els.size.value;update()});
+ els.modeOne.addEventListener('click',()=>{state.mode=1;update()});
+ els.modeTwo.addEventListener('click',()=>{state.mode=2;update()});
+ for(const [id,n] of [['p50',50],['p55',55]])els[id].addEventListener('click',()=>{state.N=n;update()});
+ let pointer=null;
+ function indexAtEvent(e){const box=els.signal.getBoundingClientRect(),a=+els.signal.dataset.left,b=+els.signal.dataset.width;return((e.clientX-box.left-a)/b)*199;}
+ els.signal.addEventListener('pointerdown',e=>{
+   const n=indexAtEvent(e),edge=state.start+state.N-.5;
+   const tol=Math.max(3,199*21/(els.signal.getBoundingClientRect().width-60));
+   const nearEdge=Math.abs(n-edge)<=tol;
+   let action;
+   if(nearEdge)action='resize';else if(n>=state.start-1&&n<=edge+1)action='move';else{action='move';state.start=clamp(Math.round(n-state.N/2),0,TOTAL-state.N);update();}
+   pointer={id:e.pointerId,kind:action,startN:state.start,startLen:state.N,origin:indexAtEvent(e)};
+   els.signal.setPointerCapture(e.pointerId);
+ });
+ els.signal.addEventListener('pointermove',e=>{
+   if(!pointer||pointer.id!==e.pointerId)return;
+   let delta=Math.round(indexAtEvent(e)-pointer.origin);
+   if(pointer.kind==='move')state.start=clamp(pointer.startN+delta,0,TOTAL-state.N);
+   else state.N=clamp(pointer.startLen+delta,10,Math.min(200,TOTAL-state.start));
+   update();
+ });
+ for(const kind of ['pointerup','pointercancel','lostpointercapture'])els.signal.addEventListener(kind,()=>{pointer=null});
+ const ro=new ResizeObserver(()=>update());ro.observe(els.signal);ro.observe(els.spectrum);
+ update();
+})();
+</script>
+</body>
+</html>
