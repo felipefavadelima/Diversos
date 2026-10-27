@@ -1,0 +1,339 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f5f8fc">
+<title>Plano-z · Laboratório de polos e zeros</title>
+<style>
+:root{--bg:#f5f8fc;--paper:#fff;--ink:#14243c;--muted:#73829a;--line:#e5edf5;--blue:#2374df;--blue-light:#eaf3ff;--red:#ee6465;--red-light:#fff0f0;--amber:#f59e0b;--green:#159b76;--shadow:0 12px 38px rgba(36,61,99,.065),0 2px 9px rgba(36,61,99,.035)}
+*{box-sizing:border-box}html,body{margin:0;min-height:100%;font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:var(--ink)}body{background:radial-gradient(70rem 32rem at 6% -8%,#e8f2ff 0,transparent 65%),var(--bg)}button,input{font:inherit}button{cursor:pointer}button:focus-visible,input:focus-visible{outline:3px solid #8bc4ff;outline-offset:3px}.app{max-width:1340px;margin:auto;padding:26px 25px 24px}.top{display:flex;align-items:center;justify-content:space-between;gap:14px;margin:0 0 20px}.eyebrow{font-size:10px;font-weight:800;letter-spacing:.2em;text-transform:uppercase;color:#5586c0;margin-bottom:7px}.heading{display:flex;align-items:center;gap:12px}.logo{width:43px;height:43px;border-radius:14px;background:#16365c;color:white;display:grid;place-items:center;box-shadow:0 5px 14px #16365c28}.logo svg{width:27px;height:27px}h1{font-size:clamp(20px,2.4vw,28px);letter-spacing:-.045em;line-height:1.1;margin:0;font-weight:780}.sub{margin:6px 0 0;color:var(--muted);font-size:12px}.topRight{display:flex;gap:9px;align-items:center;flex-wrap:wrap;justify-content:flex-end}.pill{display:flex;align-items:center;gap:7px;border-radius:50px;padding:10px 13px;background:#e4f7ee;color:#0c805b;font-size:12px;font-weight:770;white-space:nowrap}.pill::before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor}.pill.bad{background:#ffedf0;color:#c53546}.pill.warn{background:#fff2df;color:#b87305}.minorBtn{border:1px solid #dce6f1;background:white;border-radius:11px;color:#536782;font-size:12px;font-weight:700;padding:10px 12px;display:flex;gap:7px;align-items:center;justify-content:center;transition:background .15s}.minorBtn:hover{background:#eef5ff}.layout{display:grid;grid-template-columns:minmax(0,1.04fr) minmax(0,.96fr);gap:18px;align-items:start}.panel{background:var(--paper);border:1px solid #e8edf3;border-radius:19px;box-shadow:var(--shadow);overflow:hidden}.panel-header{padding:17px 19px 15px;border-bottom:1px solid #edf1f6;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}.panel-title{font-size:13px;font-weight:800;letter-spacing:-.01em}.panel-description{font-size:11px;color:var(--muted);margin-top:4px}.tools{padding:16px 18px 14px;display:flex;flex-wrap:wrap;gap:7px}.tool{flex:1 1 auto;min-width:82px;border:1px solid #e5ecf4;background:#fff;color:#50617b;border-radius:10px;padding:9px 11px;display:flex;justify-content:center;align-items:center;gap:8px;font-size:12px;font-weight:800;transition:.15s}.tool:hover{border-color:#bad2f4;background:#f8fbff}.tool.active{border-color:#9cbffc;background:#edf5ff;color:#1556a6;box-shadow:inset 0 0 0 1px #d8e7ff}.glyph{font-size:19px;line-height:1}.glyph.zero{color:var(--blue);font-weight:600}.glyph.pole{color:var(--red);font-weight:600}.glyph.move,.glyph.erase{font-size:17px}.planeShell{margin:0 18px;border:1px solid #edf1f5;background:#fff;border-radius:15px;position:relative;overflow:hidden;touch-action:none}.planeShell canvas{display:block;width:100%;height:clamp(315px,37.5vw,495px);touch-action:none;cursor:crosshair}.hoverHud{position:absolute;right:12px;top:11px;color:#7587a1;font:11px ui-monospace,SFMono-Regular,Consolas,monospace;pointer-events:none;background:#ffffffd9;padding:5px 7px;border-radius:6px}.planeFooter{padding:13px 19px 17px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px}.legend{display:flex;gap:16px;align-items:center;color:#687992;font-size:11px;font-weight:720}.legend span{display:flex;align-items:center;gap:7px}.legend b{font-size:18px;line-height:1}.legend .lzero{color:var(--blue)}.legend .lpole{color:var(--red)}.legend .lprobe{background:var(--amber);width:9px;height:9px;border-radius:50%}.small-actions{display:flex;gap:7px}.tiny{background:#f6f9fd;border:1px solid #e9eff6;padding:7px 10px;border-radius:8px;color:#566985;font-size:11px;font-weight:750}.tiny:hover{background:#edf4ff}.tiny:disabled{opacity:.45;cursor:default}.settings{border-top:1px solid var(--line);padding:15px 18px;display:flex;gap:13px;align-items:center;flex-wrap:wrap;justify-content:space-between}.switchLine{display:flex;align-items:center;gap:9px;color:#4a5e79;font-size:12px;font-weight:730;user-select:none;cursor:pointer}.switchLine input{position:absolute;opacity:0;width:1px;height:1px}.switch{width:31px;height:18px;border-radius:99px;background:#cbd7e6;display:inline-flex;align-items:center;padding:3px;transition:background .2s}.switch::before{content:"";width:12px;height:12px;border-radius:50%;background:#fff;transition:transform .2s;box-shadow:0 1px 3px #10283e3b}.switchLine input:checked+.switch{background:#2784ea}.switchLine input:checked+.switch::before{transform:translateX(13px)}.switchLine input:focus-visible+.switch{outline:3px solid #8bc4ff;outline-offset:3px}.zoom{display:flex;align-items:center;gap:7px;color:#6e8097;font-size:11px;font-weight:700}.zoom button{background:#f4f7fc;border:1px solid #e5ecf4;border-radius:8px;color:#52627c;font-size:15px;width:27px;height:26px}.zoom output{font-variant-numeric:tabular-nums;min-width:30px;text-align:center}.right{display:flex;flex-direction:column;gap:14px}.plotCard{background:#fff;border-radius:18px;border:1px solid #e8edf3;box-shadow:var(--shadow);overflow:hidden}.plotHeader{display:flex;align-items:center;justify-content:space-between;padding:14px 18px 0}.plotHeader strong{font-size:13px;letter-spacing:-.01em}.plotHeader .units{font-size:11px;color:#8291a4;font-weight:680}.chart{height:clamp(160px,16.5vw,205px);width:100%;display:block}.stripe{width:8px;height:8px;background:var(--blue);display:inline-block;border-radius:3px;margin-right:7px}.stripe.phase{background:#8667d9}.eqcard{background:#fff;border-radius:18px;border:1px solid #e8edf3;box-shadow:var(--shadow);overflow:hidden}.eqtop{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;padding:15px 18px 0}.eqtitle{font-size:13px;font-weight:800}.tabs{display:inline-flex;background:#f1f5fa;border-radius:9px;padding:3px;gap:2px}.tab{border:0;background:transparent;padding:6px 8px;color:#738198;border-radius:7px;font-size:10px;font-weight:800}.tab.on{background:#fff;color:#185eaf;box-shadow:0 1px 5px #12345612}.formulaWrap{margin:15px 18px 11px;min-height:76px;padding:12px 8px;max-width:100%;overflow:auto;border-radius:11px;background:#f8fafd;display:flex;align-items:center;justify-content:center}.formula{display:flex;align-items:center;gap:10px;white-space:nowrap;font-family:Cambria,"Cambria Math",Georgia,serif;font-size:clamp(16px,1.65vw,22px);color:#183253}.frac{display:inline-flex;vertical-align:middle;align-items:stretch;flex-direction:column;text-align:center;line-height:1.55;max-width:none}.frac .num{padding:0 8px 4px;border-bottom:1.6px solid #294463}.frac .den{padding:4px 8px 0}.formula sup{font-size:.64em;vertical-align:super}.eqbot{padding:0 18px 15px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px}.eqbot .micro{font-size:10px;color:#9aa7b7}.sliderCard{background:#fff;border-radius:18px;border:1px solid #e8edf3;box-shadow:var(--shadow);padding:15px 18px}.sliderTop{display:flex;justify-content:space-between;gap:9px;align-items:center}.sliderTop strong{font-size:13px}.omegaVal{color:#d17b04;font-size:12px;font-weight:800;background:#fff4df;padding:5px 8px;border-radius:7px;font-variant-numeric:tabular-nums}.freqRange{width:100%;margin:14px 0 10px;accent-color:#eb9b1d;cursor:pointer}.rangeLabels{display:flex;justify-content:space-between;color:#a1adbc;font-size:10px;margin-top:-4px}.metrics{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:12px}.metric{border:1px solid #eef1f5;background:#f9fbfe;border-radius:10px;padding:10px 12px}.metric span{font-size:10px;color:#8b99ad;display:block;margin-bottom:4px}.metric strong{font-size:18px;font-weight:770;font-variant-numeric:tabular-nums;letter-spacing:-.025em}.metric strong small{font-size:11px;font-weight:650;color:#94a0b0}.minitip{margin-top:15px;text-align:center;color:#8c9aab;font-size:10px;line-height:1.55}.statusNote{font-size:10.5px;color:#77879c;margin:0;padding:0 19px 15px;line-height:1.5}.statusNote b{font-weight:750}.footerNote{font-size:11px;color:#8b9aab;text-align:center;margin-top:19px;line-height:1.45}.statTag{font-size:10px;font-weight:750;border-radius:7px;background:#f0f4f9;color:#607189;padding:6px 8px}.statTag.caution{background:#fff3e4;color:#b56c08}.hintMobile{display:none}.feedback{position:fixed;bottom:22px;left:50%;transform:translateX(-50%) translateY(15px);background:#21344e;color:white;padding:11px 17px;border-radius:11px;font-size:12px;font-weight:670;box-shadow:0 8px 26px #13253729;opacity:0;pointer-events:none;transition:.2s;z-index:5}.feedback.show{opacity:1;transform:translateX(-50%) translateY(0)}
+@media(max-width:920px){.app{padding:17px 13px 24px}.layout{grid-template-columns:1fr}.top{margin-bottom:15px}.planeShell canvas{height:min(85vw,475px)}.chart{height:198px}.right{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.plotCard{min-width:0}.eqcard,.sliderCard{grid-column:1/-1}.formula{font-size:21px}}@media(max-width:600px){.top{align-items:flex-start}.logo{height:36px;width:36px;border-radius:11px}.logo svg{width:23px;height:23px}h1{font-size:21px}.sub{font-size:11px;max-width:235px}.topRight .minorBtn{display:none}.topRight .pill{font-size:10px;padding:8px}.right{display:flex}.chart{height:190px}.tools{padding:11px 12px}.tool{min-width:65px;padding:9px 7px;font-size:11px;gap:6px}.panel-header{padding:13px 14px}.planeShell{margin:0 11px}.planeShell canvas{height:min(91vw,410px)}.planeFooter{padding:11px 13px 13px;gap:8px}.settings{padding:12px 13px}.legend{gap:11px}.legend span{font-size:10px}.hintMobile{display:inline}.formula{font-size:18px}.eqtop{padding:14px 13px 0}.formulaWrap{margin:11px 12px}.footerNote{margin-top:13px;font-size:10px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+.diffSection{border-top:1px solid #edf1f6;padding:12px 18px 16px}.diffTitle{font-size:12px;font-weight:790;color:#384d67;margin-bottom:9px}.diffWrap{border:1px solid #edf1f6;background:#f8fafd;border-radius:10px;padding:12px 13px;overflow-x:auto;scrollbar-width:thin;min-height:46px;display:flex;align-items:center}.diffMath{font:clamp(15px,1.5vw,19px)/1.5 Cambria,"Cambria Math",Georgia,serif;white-space:nowrap;color:#183253}.diffMath i{font-style:italic}.diffNote{font-size:11px;color:#7f8ea2;line-height:1.5}@media(max-width:600px){.diffMath{font-size:17px}.diffSection{padding:12px 14px 15px}}
+</style>
+
+<style>
+/* Ajustes de ergonomia para uso por toque, preservando o visual do simulador. */
+.mobileFooter{display:none}.resetIcon{font-size:19px;line-height:1}
+.resetText{white-space:nowrap}
+.touchAdjust[hidden]{display:none!important}
+.touchAdjust{display:none}
+@media (max-width:600px){
+  html{ -webkit-text-size-adjust:100% }
+  .app{padding:11px 8px 25px}
+  .top{gap:8px;align-items:center;margin-bottom:12px}
+  .heading{gap:8px;min-width:0}
+  .heading>div:last-child{min-width:0}
+  .logo{flex:none}
+  h1{font-size:19px}
+  .sub{font-size:10px;margin-top:4px}
+  .topRight{flex:none;gap:6px;flex-wrap:nowrap}
+  .topRight .minorBtn{display:flex;min-width:43px;min-height:43px;padding:0;align-items:center;justify-content:center}
+  .topRight .minorBtn .resetText{display:none}
+  .topRight .pill{font-size:10px;max-width:122px;white-space:normal;line-height:1.22;text-align:center;min-height:41px;padding:7px 9px}
+  .topRight .pill::before{flex:none}
+  .panel,.plotCard,.eqcard,.sliderCard{border-radius:15px}
+  .panel-header{padding:11px 12px;gap:6px}
+  .panel-description{font-size:11px;max-width:230px}
+  .tools{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;padding:8px 8px 10px}
+  .tool{min-width:0;width:100%;min-height:60px;padding:5px 2px 6px;display:flex;flex-direction:column;gap:0;border-radius:11px;font-size:11px;line-height:1.3;touch-action:manipulation}
+  .glyph,.glyph.move,.glyph.erase{font-size:24px;min-height:28px;display:grid;place-items:center}
+  .planeShell{margin:0 5px;border-radius:12px}
+  .planeShell canvas{height:min(calc(100vw - 31px),440px);min-height:282px;touch-action:none}
+  .hoverHud{font-size:12px;top:8px;right:8px;padding:7px 9px}
+  .planeFooter{padding:10px 10px 11px;gap:9px}
+  .legend{gap:12px}
+  .legend span{font-size:11px}
+  .small-actions{gap:6px}
+  .small-actions .tiny{min-height:43px;padding:8px 10px;font-size:11px}
+  .settings{padding:11px 10px;gap:11px}
+  .switchLine{font-size:11.5px;min-height:44px;touch-action:manipulation}
+  .switch{width:42px;height:25px;padding:4px}
+  .switch::before{width:17px;height:17px}
+  .switchLine input:checked+.switch::before{transform:translateX(17px)}
+  .zoom{min-height:44px}
+  .zoom button{height:43px;width:44px;font-size:21px;touch-action:manipulation}
+  .zoom output{min-width:43px}
+  .touchAdjust{display:block;background:#f8fbff;border:1px solid #dbe9f8;border-radius:12px;margin:10px 9px 0;padding:9px 10px 10px}
+  .touchAdjustTop{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px;font-size:11px;font-weight:800;color:#56708f}
+  .touchAdjustTop small{font-size:10px;color:#9caabd;font-weight:600}
+  .touchAdjustTop output{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:12px;font-weight:750;color:#184b87}
+  .nudgeGrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px}
+  .nudgeGrid button{touch-action:manipulation;min-height:46px;min-width:0;border:1px solid #c7dffa;background:#fff;color:#2461ae;border-radius:10px;font-size:20px;font-weight:800;display:flex;align-items:center;justify-content:center;gap:5px}
+  .nudgeGrid button:active{background:#ddecff;border-color:#89b7ee}
+  .nudgeGrid button span{font-size:10px;color:#6981a0;font-weight:800}
+  .freqRange{height:32px;touch-action:pan-y;margin:10px 0}
+  .freqRange::-webkit-slider-thumb{width:25px;height:25px}
+  .freqRange::-moz-range-thumb{width:25px;height:25px}
+  .tabs .tab{padding:11px 10px;min-height:42px;font-size:11px}
+  .formulaWrap{justify-content:flex-start;scrollbar-width:thin}
+  .formula{margin-left:auto;margin-right:auto}
+  .footerNote .desktopFooter{display:none}
+  .footerNote .mobileFooter{display:inline}
+  .footerNote{padding:0 10px;font-size:11px}
+  .diffWrap{-webkit-overflow-scrolling:touch}
+  .feedback{width:max-content;max-width:90vw;text-align:center;bottom:calc(16px + env(safe-area-inset-bottom, 0px))}
+}
+@media(max-width:350px){
+ .logo{width:32px;height:32px} h1{font-size:17px}
+ .topRight .pill{max-width:104px;font-size:9px}
+ .panel-description{max-width:175px}
+ .statTag{font-size:9px}
+ .legend{gap:8px}
+ .small-actions .tiny{padding:7px;font-size:10px}
+}
+@media (hover:none) and (pointer:coarse) and (min-width:601px){
+ .tool,.tiny,.tab,.minorBtn{min-height:44px}
+ .zoom button{width:44px;height:44px}
+ .freqRange{height:32px}
+}
+</style>
+
+<style>
+/* Seletor opcional de filtros clássicos: não altera o restante do layout. */
+.presetShelf{border-top:1px solid var(--line);background:linear-gradient(180deg,#fbfdff,#fff)}
+.presetShelf summary{list-style:none;cursor:pointer;padding:13px 19px;display:flex;align-items:center;justify-content:space-between;gap:8px;user-select:none;min-height:48px}
+.presetShelf summary::-webkit-details-marker{display:none}
+.presetShelf summary:focus-visible{outline:3px solid #8bc4ff;outline-offset:-3px;border-radius:10px}
+.presetTitle{display:flex;align-items:center;gap:8px;font-size:12px;font-weight:800;color:#365575}
+.presetIcon{color:#2374df;font-size:16px;font-weight:700}
+.presetHint{font-size:10px;color:#8191a6;font-weight:720;display:flex;align-items:center;gap:7px;white-space:nowrap}
+.presetChevron{font-size:17px;transition:transform .16s}
+.presetShelf[open] .presetChevron{transform:rotate(180deg)}
+.presetGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(124px,1fr));gap:8px;padding:1px 17px 5px}
+.presetButton{border:1px solid #dfe9f5;background:#fff;color:#3f5877;border-radius:10px;text-align:left;padding:11px 10px;min-height:57px;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;gap:4px;transition:background .15s,border-color .15s}
+.presetButton b{font-size:11px;line-height:1.2}
+.presetButton small{font-size:10px;font-weight:650;color:#8795a9;line-height:1.2}
+.presetButton:hover{background:#eff6ff;border-color:#aac8f3}
+.presetButton.on{border-color:#8fb9f3;background:#ebf4ff;color:#165bad}
+.presetButton.on small{color:#4b7eaf}
+.presetHelp{margin:3px 18px 13px;color:#9aa7b8;font-size:10px;line-height:1.45}
+@media(max-width:600px){
+  .presetShelf summary{padding:11px 12px;min-height:52px}
+  .presetHint{font-size:10px}
+  .presetGrid{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;padding:0 11px 6px}
+  .presetButton{min-height:61px;padding:10px 11px;touch-action:manipulation}
+  .presetButton b{font-size:12px}
+  .presetButton small{font-size:10px}
+  .presetHelp{margin:4px 13px 13px}
+}
+@media(max-width:920px){.layout{grid-template-columns:minmax(0,1fr)}}
+@media(prefers-reduced-motion:reduce){.presetChevron,.presetButton{transition:none}}
+</style>
+</head>
+<body>
+<main class="app">
+  <header class="top">
+    <div class="heading"><div class="logo" aria-hidden="true"><svg viewBox="0 0 40 40" fill="none"><circle cx="20" cy="20" r="12.5" stroke="#a9c8f8" stroke-width="1.5" stroke-dasharray="3 3"/><path d="M7 20h26M20 7v26" stroke="#6c9cd3" stroke-width="1.2"/><circle cx="27" cy="15" r="3.5" fill="#17365d" stroke="#7cb7ff" stroke-width="2.6"/><path d="M10 27l7 7m0-7-7 7" stroke="#ff8587" stroke-width="2.6" stroke-linecap="round"/></svg></div><div><div class="eyebrow">Sistemas e sinais · Laboratório interativo</div><h1>Polos &amp; zeros <span style="color:#8bafd8;font-weight:550">/ Plano-z</span></h1><p class="sub">Posicione os pontos e observe a resposta do sistema.</p></div></div>
+    <div class="topRight"><div id="status" class="pill" aria-live="polite">Estável · BIBO</div><button id="resetTop" class="minorBtn" type="button" title="Restaurar o exemplo inicial" aria-label="Restaurar exemplo"><span class="resetIcon" aria-hidden="true">↺</span><span class="resetText">Restaurar exemplo</span></button></div>
+  </header>
+  <div class="layout">
+    <section class="panel" aria-labelledby="planeTitle">
+      <div class="panel-header"><div><div id="planeTitle" class="panel-title">Plano complexo z</div><div id="toolHint" class="panel-description">Arraste um polo ou zero para movê-lo.</div></div><span class="statTag" id="rootCount">2 zeros · 1 polo</span></div>
+      <div class="tools" role="toolbar" aria-label="Ferramentas do plano-z">
+        <button class="tool" data-tool="zero" title="Adicionar zero: clique em um ponto vazio do plano-z" type="button"><span class="glyph zero">○</span>+ Zero</button>
+        <button class="tool" data-tool="pole" title="Adicionar polo: clique em um ponto vazio do plano-z" type="button"><span class="glyph pole">×</span>+ Polo</button>
+        <button class="tool active" data-tool="move" type="button" title="Selecionar e arrastar pontos"><span class="glyph move">↗</span>Mover</button>
+        <button class="tool" data-tool="delete" type="button" title="Clique em um ponto para removê-lo"><span class="glyph erase">⌫</span>Apagar</button>
+      </div>
+      <div class="planeShell"><canvas id="plane" aria-label="Plano-z interativo. Selecione uma ferramenta e clique para adicionar ou arraste os marcadores para mover." tabindex="0"></canvas><div id="coordinates" class="hoverHud">Re 0,00 · Im 0,00</div></div>
+      <div class="touchAdjust" id="touchAdjust" hidden><div class="touchAdjustTop"><span>Ajuste fino <small>· passos de 0,05</small></span><output id="selectedCoords">—</output></div><div class="nudgeGrid" role="group" aria-label="Ajustar posição do polo ou zero selecionado"><button type="button" data-nudge="-0.05,0" aria-label="Mover 0,05 à esquerda">← <span>Re</span></button><button type="button" data-nudge="0.05,0" aria-label="Mover 0,05 à direita"><span>Re</span> →</button><button type="button" data-nudge="0,-0.05" aria-label="Mover 0,05 para baixo">↓ <span>Im</span></button><button type="button" data-nudge="0,0.05" aria-label="Mover 0,05 para cima"><span>Im</span> ↑</button></div></div><div class="planeFooter"><div class="legend"><span><b class="lzero">○</b> Zero</span><span><b class="lpole">×</b> Polo</span><span><b class="lprobe"></b> <i>e<sup>jω</sup></i></span></div><div class="small-actions"><button class="tiny" id="deleteSelected" type="button" disabled>Excluir seleção</button><button class="tiny" id="clearBtn" type="button">Limpar</button></div></div>
+      <div class="settings"><label class="switchLine" title="Ao inserir ou mover uma raiz complexa, cria ou move seu conjugado automaticamente"><input type="checkbox" id="conjugates" checked><span class="switch"></span>Pares conjugados</label><label class="switchLine" title="Mostrar vetores que ligam polos e zeros ao ponto da circunferência unitária"><input type="checkbox" id="vectors" checked><span class="switch"></span>Vetores</label><div class="zoom"><span>Escala</span><button id="zoomIn" type="button" title="Aproximar">+</button><output id="zoomRead">±1,8</output><button id="zoomOut" type="button" title="Afastar">−</button></div></div>
+
+      <details class="presetShelf" id="presetShelf">
+        <summary><span class="presetTitle"><span class="presetIcon" aria-hidden="true">◈</span> Exemplos de filtros</span><span class="presetHint">Notch · FIR · Butterworth <span class="presetChevron" aria-hidden="true">⌄</span></span></summary>
+        <div class="presetGrid" role="group" aria-label="Exemplos de filtros para carregar">
+          <button class="presetButton" data-preset="notch" type="button"><b>Notch · IIR</b><small>ω₀ = 0,5π · r = 0,8</small></button>
+          <button class="presetButton" data-preset="firLow" type="button"><b>FIR passa-baixas</b><small>3 coeficientes</small></button>
+          <button class="presetButton" data-preset="firHigh" type="button"><b>FIR passa-altas</b><small>3 coeficientes</small></button>
+          <button class="presetButton" data-preset="butterLow" type="button"><b>Butterworth · PB</b><small>2ª ordem · ωc = 0,3π</small></button>
+          <button class="presetButton" data-preset="butterHigh" type="button"><b>Butterworth · PA</b><small>2ª ordem · ωc = 0,7π</small></button>
+        </div>
+        <p class="presetHelp">Toque em um filtro para carregar seus polos e zeros. Depois, mova-os livremente.</p>
+      </details>
+      <div class="statusNote" id="diagnosisNote">Critério BIBO: os polos não cancelados devem estar dentro da circunferência unitária.</div>
+    </section>
+    <div class="right">
+      <section class="plotCard" aria-labelledby="magTitle"><div class="plotHeader"><strong id="magTitle"><i class="stripe"></i>Resposta em módulo</strong><span class="units">|H(e<sup>jω</sup>)|</span></div><canvas id="magnitude" class="chart" aria-label="Gráfico de magnitude em função de ômega dividido por pi"></canvas></section>
+      <section class="plotCard" aria-labelledby="phaseTitle"><div class="plotHeader"><strong id="phaseTitle"><i class="stripe phase"></i>Resposta em fase</strong><span class="units">∠H(e<sup>jω</sup>) / π</span></div><canvas id="phase" class="chart" aria-label="Gráfico da fase principal em função de ômega dividido por pi"></canvas></section>
+      <section class="eqcard" aria-label="Função de transferência"><div class="eqtop"><strong class="eqtitle">Função de transferência</strong><div class="tabs"><button id="expanded" class="tab on" type="button">Expandida</button><button id="factored" class="tab" type="button">Fatorada</button></div></div><div class="formulaWrap"><div class="formula" id="formula" aria-live="polite"></div></div><div class="eqbot"><span id="causality" class="statTag caution">Não causal · 2 zeros, 1 polo</span><button id="copyH" type="button" class="tiny">Copiar H(z) ↗</button></div><div class="diffSection"><div class="diffTitle">Equação de diferenças</div><div class="diffWrap" id="diffEquation" aria-live="polite"></div></div></section>
+      <section class="sliderCard"><div class="sliderTop"><strong>Explorar frequência</strong><output id="omegaLabel" class="omegaVal">ω/π = 0,40</output></div><input id="omegaSlider" class="freqRange" type="range" min="0" max="2" step="0.005" value="0.4" aria-label="Frequência angular dividida por pi"><div class="rangeLabels"><span>0</span><span>0,5π</span><span>π</span><span>1,5π</span><span>2π</span></div><div class="metrics"><div class="metric"><span>Módulo neste ponto</span><strong id="magValue">—</strong></div><div class="metric"><span>Fase neste ponto</span><strong id="phaseValue">—</strong><small style="font-size:10px;color:#98a4b4"> π rad</small></div></div></section>
+    </div>
+  </div>
+  <div class="footerNote"><span class="desktopFooter">Clique para adicionar · Arraste para mover · Clique com o botão direito ou use Excluir para remover · Resposta calculada na circunferência unitária</span><span class="mobileFooter">Toque para inserir · Arraste para mover · Toque no marcador amarelo para explorar ω</span></div>
+</main>
+<div class="feedback" id="toast" role="status"></div>
+<script>
+(()=>{'use strict';
+const $=id=>document.getElementById(id);
+const plane=$('plane'), magCanvas=$('magnitude'), phaseCanvas=$('phase');
+const colors={zero:'#2374df',pole:'#ee6465',probe:'#ee9d18',axis:'#a9b8c9',text:'#7988a0',grid:'#ebf0f6'};
+let roots=[],idSeq=1,groupSeq=1,selected=null,dragging=null,tool='move',pairMode=true,showVectors=true,range=1.8,omega=.4*Math.PI,gain=1,formulaMode='expanded',hover=null,lastFormula='',dirty=false;
+const zoomSteps=[1.25,1.5,1.8,2.25,2.8,3.5,5];
+
+ // Exemplos didáticos com coeficientes reais, ganho ajustado e realização causal.
+ function clearPresetActive(){document.querySelectorAll('[data-preset]').forEach(b=>b.classList.remove('on'))}
+ function makeButterworth(high){
+   // Butterworth analógico de 2ª ordem discretizado pela transformação bilinear.
+   // K=tan(wc/2); denominador 1+a1*z^-1+a2*z^-2.
+   const wc=(high?.7:.3)*Math.PI,K=Math.tan(wc/2),D=1+Math.SQRT2*K+K*K;
+   const a1=2*(K*K-1)/D,a2=(1-Math.SQRT2*K+K*K)/D;
+   const pr=-a1/2,pi=Math.sqrt(Math.max(0,4*a2-a1*a1))/2;
+   const zx=high?1:-1;
+   return{zeros:[[zx,0],[zx,0]],poles:[[pr,pi],[pr,-pi]],gain:(high?1:K*K)/D,omega:(high?.8:.2)*Math.PI};
+ }
+ function getPreset(key){
+   if(key==='notch'){
+     const w0=Math.PI/2,r=.8,c=Math.cos(w0),si=Math.sin(w0);
+     return{zeros:[[0,si],[0,-si]],poles:[[0,r*si],[0,-r*si]],gain:(1-2*r*c+r*r)/(2-2*c),omega:.5*Math.PI};
+   }
+   if(key==='firLow')return{zeros:[[-1,0],[-1,0]],poles:[[0,0],[0,0]],gain:.25,omega:.2*Math.PI};
+   if(key==='firHigh')return{zeros:[[1,0],[1,0]],poles:[[0,0],[0,0]],gain:.25,omega:.8*Math.PI};
+   if(key==='butterLow')return makeButterworth(false);
+   if(key==='butterHigh')return makeButterworth(true);
+   return null;
+ }
+ function loadPreset(key){
+   const cfg=getPreset(key);if(!cfg)return;
+   roots=[];idSeq=1;groupSeq=1;selected=null;dragging=null;
+   const register=(type,coordinates)=>{
+     // Para manter coeficientes reais, polos/zeros complexos entram aos pares.
+     let group=null;
+     if(coordinates.length===2 && Math.abs(coordinates[0][1])>1e-10 &&
+         Math.abs(coordinates[0][0]-coordinates[1][0])<1e-8 &&
+         Math.abs(coordinates[0][1]+coordinates[1][1])<1e-8)group=groupSeq++;
+     for(const [x,y] of coordinates)roots.push({id:idSeq++,type,x:tidy(x),y:tidy(y),group});
+   };
+   register('zero',cfg.zeros);register('pole',cfg.poles);
+   gain=cfg.gain;omega=cfg.omega;range=1.8;tool='move';pairMode=true;
+   $('conjugates').checked=true;
+   $('omegaSlider').value=String(omega/Math.PI);
+   updateTool();clearPresetActive();
+   document.querySelector('[data-preset="'+key+'"]').classList.add('on');
+   schedule();
+ }
+function reset(){clearPresetActive();roots=[{id:1,type:'zero',x:.6,y:.6,group:1},{id:2,type:'zero',x:.6,y:-.6,group:1},{id:3,type:'pole',x:-.6,y:0,group:null}];idSeq=4;groupSeq=2;selected=null;tool='move';range=1.8;omega=.4*Math.PI;gain=1;pairMode=true;showVectors=true;$('conjugates').checked=true;$('vectors').checked=true;$('omegaSlider').value='0.4';updateTool();schedule()}
+function fmt(v,d=3){if(!Number.isFinite(v))return '∞';if(Math.abs(v)<Math.pow(10,-d)/2)v=0;return Number(v.toFixed(d)).toLocaleString('pt-BR',{maximumFractionDigits:d})}
+function tidy(v){return Math.abs(v)<1e-10?0:v}
+function complex(r=0,i=0){return{r,i}}
+function cmul(a,b){return{r:a.r*b.r-a.i*b.i,i:a.r*b.i+a.i*b.r}}
+function cadd(a,b){return{r:a.r+b.r,i:a.i+b.i}}
+function polynomial(arr,mult=1){let coeff=[complex(1,0)];for(const r of arr){const out=Array.from({length:coeff.length+1},()=>complex());for(let j=0;j<coeff.length;j++){out[j]=cadd(out[j],coeff[j]);out[j+1]=cadd(out[j+1],cmul(coeff[j],complex(-r.x,-r.y)))}coeff=out}return coeff.map(c=>complex(tidy(c.r*mult),tidy(c.i*mult)))}
+function zHTML(deg){return deg===0?'':deg===1?'<i>z</i>':'<i>z</i><sup>'+deg+'</sup>'}
+function coefHTML(c,degree,first){let r=tidy(c.r),i=tidy(c.i),sgn='',term='';if(Math.abs(i)<1e-8){sgn=r<0?'−':(!first?'+':'');let a=Math.abs(r);term=(degree>0&&Math.abs(a-1)<1e-8?'':fmt(a,4))+zHTML(degree)}else{sgn=first?'':'+';term='('+fmt(r,4)+(i<0?' − ':' + ')+fmt(Math.abs(i),4)+'j)'+zHTML(degree)}return (first?(sgn==='−'?'−':''):(sgn==='−'?' − ':' + '))+term}
+function polyHTML(coeff){let bits=[];for(let j=0;j<coeff.length;j++){const c=coeff[j],d=coeff.length-j-1;if(Math.hypot(c.r,c.i)<1e-9)continue;bits.push(coefHTML(c,d,bits.length===0))}return bits.length?bits.join(''):'0'}
+function polyText(coeff){return polyHTML(coeff).replace(/<i>z<\/i><sup>(\d+)<\/sup>/g,'z^$1').replace(/<i>z<\/i>/g,'z').replace(/<[^>]*>/g,'').replace(/−/g,'-').replace(/\s+/g,' ').trim()}
+function factorHTML(arr,mult){const parts=arr.map(r=>{let real=fmt(Math.abs(r.x),4),imag=fmt(Math.abs(r.y),4),t='<i>z</i>';if(Math.abs(r.x)>1e-10)t+=(r.x<0?' + ':' − ')+real;if(Math.abs(r.y)>1e-10)t+=(r.y<0?' + ':' − ')+imag+'j';return'('+t+')'});if(Math.abs(mult-1)>1e-10)parts.unshift(fmt(mult,3));return parts.length?parts.join(' · '):'1'}
+function effective(){const zeros=roots.filter(r=>r.type==='zero'),poles=roots.filter(r=>r.type==='pole');let remains=[...zeros];let live=[];let canceled=0;for(const p of poles){const j=remains.findIndex(z=>Math.hypot(z.x-p.x,z.y-p.y)<1e-6);if(j!==-1){remains.splice(j,1);canceled++}else live.push(p)}return{zeros:remains,poles:live,canceled}}
+function calculate(w,eff){let ang=0,lnM=0;const zr=Math.cos(w),zi=Math.sin(w);for(const z of eff.zeros){const dx=zr-z.x,dy=zi-z.y,dist=Math.hypot(dx,dy);if(dist<1e-12){lnM=-Infinity}else if(lnM!==-Infinity)lnM+=Math.log(dist);ang+=Math.atan2(dy,dx)}for(const p of eff.poles){const dx=zr-p.x,dy=zi-p.y,dist=Math.hypot(dx,dy);if(dist<1e-12){lnM=Infinity}else if(lnM!==Infinity)lnM-=Math.log(dist);ang-=Math.atan2(dy,dx)}let magnitude=Math.exp(lnM)*Math.abs(gain),phase=Math.atan2(Math.sin(ang+(gain<0?Math.PI:0)),Math.cos(ang+(gain<0?Math.PI:0)));if(magnitude<1e-12||!Number.isFinite(magnitude))phase=NaN;return{magnitude,phase}}
+function setupCanvas(c){const rect=c.getBoundingClientRect(),dpr=Math.min(window.devicePixelRatio||1,2.5),w=Math.max(1,rect.width),h=Math.max(1,rect.height);if(c.width!==Math.round(w*dpr)||c.height!==Math.round(h*dpr)){c.width=Math.round(w*dpr);c.height=Math.round(h*dpr)}const cx=c.getContext('2d');cx.setTransform(dpr,0,0,dpr,0,0);cx.lineJoin='round';cx.lineCap='round';return{ctx:cx,w,h}}
+function geometry(w,h){const left=37,right=17,top=18,bottom=32;const square=Math.max(10,Math.min(w-left-right,h-top-bottom));return{cx:left+(w-left-right)/2,cy:top+(h-top-bottom)/2,scale:square/(2*range)}}
+function pointToPx(x,y,g){return{x:g.cx+x*g.scale,y:g.cy-y*g.scale}}
+function pxToPoint(x,y,g){return{x:(x-g.cx)/g.scale,y:(g.cy-y)/g.scale}}
+function coordFromEvent(e){const r=plane.getBoundingClientRect();return{x:e.clientX-r.left,y:e.clientY-r.top}}
+function hitRoot(x,y,g){let found=null,best=window.matchMedia('(pointer: coarse)').matches?27:16;for(const root of roots){const p=pointToPx(root.x,root.y,g),d=Math.hypot(x-p.x,y-p.y);if(d<best){found=root;best=d}}return found}
+function cssColor(t){return t==='zero'?colors.zero:colors.pole}
+function line(ctx,a,b,color,width=1.3,opacity=.4,dash=[]){ctx.save();ctx.strokeStyle=color;ctx.lineWidth=width;ctx.globalAlpha=opacity;ctx.setLineDash(dash);ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);ctx.stroke();ctx.restore()}
+function paintPlane(){const{ctx,w,h}=setupCanvas(plane),g=geometry(w,h);ctx.clearRect(0,0,w,h);
+let interval=range>=4?1:range<=1.4?.25:.5;const n=Math.floor(range/interval);
+ctx.lineWidth=1;ctx.font='10px Inter, system-ui, sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';
+for(let k=-n;k<=n;k++){const v=k*interval,px=g.cx+v*g.scale,py=g.cy-v*g.scale;ctx.beginPath();ctx.setLineDash([3,4]);ctx.strokeStyle=colors.grid;ctx.moveTo(px,11);ctx.lineTo(px,h-29);ctx.moveTo(23,py);ctx.lineTo(w-11,py);ctx.stroke();ctx.setLineDash([]);if(k!==0){ctx.fillStyle='#9cabbc';ctx.fillText(fmt(v,2),px,h-19);ctx.textAlign='right';ctx.fillText(fmt(v,2),g.cx-range*g.scale-4,py);ctx.textAlign='center'}}
+ctx.strokeStyle='#bdccdc';ctx.lineWidth=1.25;ctx.beginPath();ctx.moveTo(g.cx-range*g.scale, g.cy);ctx.lineTo(g.cx+range*g.scale,g.cy);ctx.moveTo(g.cx,g.cy-range*g.scale);ctx.lineTo(g.cx,g.cy+range*g.scale);ctx.stroke();
+ctx.fillStyle='#7d8fa6';ctx.font='italic 11px Georgia,serif';ctx.fillText('Re{z}',Math.min(w-32,g.cx+range*g.scale-18),g.cy-11);ctx.save();ctx.translate(g.cx+11,Math.max(22,g.cy-range*g.scale+12));ctx.fillText('Im{z}',0,0);ctx.restore();
+ctx.beginPath();ctx.arc(g.cx,g.cy,g.scale,0,Math.PI*2);ctx.strokeStyle='#788da9';ctx.lineWidth=1.5;ctx.setLineDash([6,5]);ctx.stroke();ctx.setLineDash([]);
+const z=pointToPx(Math.cos(omega),Math.sin(omega),g);
+if(showVectors){for(const r of roots){const p=pointToPx(r.x,r.y,g);line(ctx,p,z,cssColor(r.type),1.55,.57,[4,3])}}
+ctx.save();ctx.fillStyle='#ee9d1819';ctx.beginPath();ctx.arc(z.x,z.y,12,0,2*Math.PI);ctx.fill();ctx.fillStyle=colors.probe;ctx.strokeStyle='white';ctx.lineWidth=2.5;ctx.beginPath();ctx.arc(z.x,z.y,5.5,0,2*Math.PI);ctx.fill();ctx.stroke();ctx.fillStyle='#ce8616';ctx.font='italic 15px Georgia,serif';ctx.textAlign='left';if(z.x<w-55)ctx.fillText('eʲω',z.x+9,z.y-10);ctx.restore();
+if(hover&&tool!=='move'&&tool!=='delete'){const pt=pointToPx(hover.x,hover.y,g);ctx.strokeStyle=tool==='zero'?colors.zero:colors.pole;ctx.globalAlpha=.35;ctx.setLineDash([3,4]);ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(pt.x,pt.y-16);ctx.lineTo(pt.x,pt.y+16);ctx.moveTo(pt.x-16,pt.y);ctx.lineTo(pt.x+16,pt.y);ctx.stroke();ctx.setLineDash([]);ctx.globalAlpha=1}
+for(const root of roots){const p=pointToPx(root.x,root.y,g),sel=root.id===selected,rad=window.matchMedia('(pointer: coarse)').matches?9.2:7.3;if(sel){ctx.fillStyle=cssColor(root.type)+'1c';ctx.beginPath();ctx.arc(p.x,p.y,rad+11,0,Math.PI*2);ctx.fill();ctx.beginPath();ctx.arc(p.x,p.y,rad+6,0,Math.PI*2);ctx.strokeStyle=cssColor(root.type)+'77';ctx.lineWidth=1.2;ctx.stroke()}
+ctx.beginPath();ctx.arc(p.x,p.y,rad+3.5,0,Math.PI*2);ctx.fillStyle='white';ctx.fill();ctx.lineWidth=2.9;ctx.strokeStyle=cssColor(root.type);if(root.type==='zero'){ctx.beginPath();ctx.arc(p.x,p.y,rad*.77,0,Math.PI*2);ctx.stroke()}else{ctx.lineCap='round';ctx.beginPath();ctx.moveTo(p.x-rad*.76,p.y-rad*.76);ctx.lineTo(p.x+rad*.76,p.y+rad*.76);ctx.moveTo(p.x+rad*.76,p.y-rad*.76);ctx.lineTo(p.x-rad*.76,p.y+rad*.76);ctx.stroke()}}
+ // Indica multiplicidade em raízes coincidentes (por exemplo, filtros FIR).
+ const clusters=[];
+ for(const root of roots){let cluster=clusters.find(c=>c.type===root.type&&Math.hypot(c.x-root.x,c.y-root.y)<1e-6);if(cluster)cluster.count++;else clusters.push({type:root.type,x:root.x,y:root.y,count:1})}
+ ctx.save();ctx.textAlign='left';ctx.textBaseline='middle';ctx.font='bold 10px Inter,system-ui,sans-serif';
+ for(const c of clusters)if(c.count>1){const p=pointToPx(c.x,c.y,g);const tx=p.x+11,ty=p.y-13;ctx.fillStyle='white';ctx.fillRect(tx-3,ty-8,23,16);ctx.fillStyle=cssColor(c.type);ctx.fillText('×'+c.count,tx,ty)}
+ ctx.restore();
+}
+
+function niceCeil(v){if(!Number.isFinite(v)||v<=0)return 1;let e=Math.pow(10,Math.floor(Math.log10(v))),x=v/e;let n=x<=1?1:x<=1.5?1.5:x<=2?2:x<=2.5?2.5:x<=4?4:x<=5?5:x<=8?8:10;return n*e}
+function renderPlot(canvas,kind,samples,maxM,probe){const{ctx,w,h}=setupCanvas(canvas);ctx.clearRect(0,0,w,h);const m={l:56,r:19,t:17,b:30},pw=w-m.l-m.r,ph=h-m.t-m.b;
+if(pw<30||ph<30)return;
+const x=w0=>m.l+pw*w0/(2*Math.PI), y=v=>m.t+ph*(kind==='mag'?1-v/maxM:(1-v/Math.PI)/2);
+ctx.font='10px Inter,system-ui,sans-serif';ctx.fillStyle='#91a0b4';ctx.textBaseline='middle';ctx.lineWidth=1;for(let k=0;k<=4;k++){const xp=m.l+pw*k/4;ctx.strokeStyle='#e9eef5';ctx.setLineDash([3,4]);ctx.beginPath();ctx.moveTo(xp,m.t);ctx.lineTo(xp,m.t+ph);ctx.stroke();ctx.setLineDash([]);ctx.textAlign='center';ctx.fillText(fmt(k/2,1),xp,h-15)}
+for(let k=0;k<=4;k++){const yp=m.t+ph*k/4, v=kind==='mag'?maxM*(1-k/4):1-k/2;ctx.strokeStyle=kind==='phase'&&k===2?'#cbd7e6':'#edf2f7';ctx.setLineDash(k===2?[]:[3,4]);ctx.beginPath();ctx.moveTo(m.l,yp);ctx.lineTo(w-m.r,yp);ctx.stroke();ctx.setLineDash([]);ctx.textAlign='right';ctx.fillText(fmt(v,maxM<1&&kind==='mag'?2:1),m.l-9,yp)}
+ctx.textAlign='center';ctx.fillStyle='#6c809b';ctx.font='italic 11px Georgia,serif';ctx.fillText('ω/π',m.l+pw/2,h-4);
+ctx.save();ctx.beginPath();ctx.rect(m.l,m.t,pw,ph);ctx.clip();if(kind==='mag'){
+ctx.beginPath();ctx.moveTo(x(0),y(0));let active=false;for(let j=0;j<samples.length;j++){const s=samples[j],v=s.magnitude;if(!Number.isFinite(v)){active=false;continue}const ptX=x(s.w),ptY=y(Math.min(maxM,Math.max(0,v)));if(!active){ctx.lineTo(ptX,ptY);active=true}else ctx.lineTo(ptX,ptY)}ctx.lineTo(x(2*Math.PI),y(0));ctx.closePath();const grd=ctx.createLinearGradient(0,m.t,0,m.t+ph);grd.addColorStop(0,'rgba(40,117,221,.20)');grd.addColorStop(1,'rgba(40,117,221,0)');ctx.fillStyle=grd;ctx.fill();}
+ctx.strokeStyle=kind==='mag'?'#2374df':'#8868d6';ctx.lineWidth=2.5;ctx.beginPath();let started=false,prev=null;
+for(const s of samples){let v=kind==='mag'?s.magnitude:s.phase;if(!Number.isFinite(v)){started=false;prev=null;continue}if(kind==='mag')v=Math.min(maxM,Math.max(0,v));let xx=x(s.w),yy=y(v);if(kind==='phase'&&prev!==null&&Math.abs(s.phase-prev)>Math.PI*1.25)started=false;if(!started){ctx.moveTo(xx,yy);started=true}else ctx.lineTo(xx,yy);prev=s.phase}ctx.stroke();
+const px=x(omega);ctx.strokeStyle='#e6a53d';ctx.setLineDash([4,4]);ctx.lineWidth=1.35;ctx.beginPath();ctx.moveTo(px,m.t);ctx.lineTo(px,m.t+ph);ctx.stroke();ctx.setLineDash([]);
+let yy=y(kind==='mag'?Math.min(maxM,probe.magnitude):probe.phase);if(Number.isFinite(yy)){ctx.fillStyle='#ee9d18';ctx.strokeStyle='white';ctx.lineWidth=2;ctx.beginPath();ctx.arc(px,yy,4.8,0,Math.PI*2);ctx.fill();ctx.stroke()}
+ctx.restore()}
+// Normalize N(z)/D(z) by z^degree(D): for a causal transfer function,
+// H(z) = [sum_k b_k z^-k] / [1 + sum_k a_k z^-k].
+// A numerator of higher degree requires input advances and is not causal.
+function diffCoefficientHTML(c){
+  const re=tidy(c.r),im=tidy(c.i);
+  if(Math.abs(im)<1e-8)return fmt(re,4);
+  return '('+fmt(re,4)+(im<0?' − ':' + ')+fmt(Math.abs(im),4)+'j)';
+}
+function diffSide(terms){
+  let out='';
+  for(const term of terms){
+    const re=tidy(term.c.r),im=tidy(term.c.i);
+    if(Math.hypot(re,im)<1e-9)continue;
+    const variable='<i>'+term.signal+'</i>['+'n'+(term.delay?' − '+term.delay:'')+']';
+    const real=Math.abs(im)<1e-8;
+    const sign=real&&re<0?'−':'+';
+    const magnitude=real?Math.abs(re):null;
+    const coeff=real?(Math.abs(magnitude-1)<1e-8?'':fmt(magnitude,4)+' '):(diffCoefficientHTML(term.c)+' ');
+    if(out)out+=' '+(sign==='−'?'−':'+')+' ';
+    else if(sign==='−')out+='−';
+    out+=coeff+variable;
+  }
+  return out||'0';
+}
+function renderDifference(num,den){
+  const out=$('diffEquation');
+  const m=den.length-1,n=num.length-1;
+  if(n>m){
+    out.innerHTML='<span class="diffNote">Sem realização causal: esta H(z) exige amostras futuras da entrada.</span>';
+    return;
+  }
+  // The denominator is monic, and the numerator starts at delay m - n.
+  const terms=[];
+  for(let k=1;k<=m;k++)terms.push({c:complex(-den[k].r,-den[k].i),signal:'y',delay:k});
+  for(let j=0;j<=n;j++)terms.push({c:num[j],signal:'x',delay:m-n+j});
+  out.innerHTML='<span class="diffMath"><i>y</i>[n] = '+diffSide(terms)+'</span>';
+}
+function renderFormula(){const z=roots.filter(r=>r.type==='zero'),p=roots.filter(r=>r.type==='pole');const num=polynomial(z,gain),den=polynomial(p);const numer=formulaMode==='expanded'?polyHTML(num):factorHTML(z,gain),denom=formulaMode==='expanded'?polyHTML(den):factorHTML(p,1);$('formula').innerHTML='<span><i>H</i>(<i>z</i>) = </span><span class="frac"><span class="num">'+numer+'</span><span class="den">'+denom+'</span></span>';lastFormula='H(z) = ('+polyText(num)+') / ('+polyText(den)+')';renderDifference(num,den);$('expanded').classList.toggle('on',formulaMode==='expanded');$('factored').classList.toggle('on',formulaMode==='factored');$('rootCount').textContent=z.length+' '+(z.length===1?'zero':'zeros')+' · '+p.length+' '+(p.length===1?'polo':'polos');let validCausal=z.length<=p.length;$('causality').textContent=validCausal?'Realização causal possível':'Não causal · grau do numerador > denominador';$('causality').classList.toggle('caution',!validCausal)}
+function render(){dirty=false;const eff=effective();const unstable=eff.poles.some(p=>Math.hypot(p.x,p.y)>=1-1e-9),boundary=eff.poles.some(p=>Math.abs(Math.hypot(p.x,p.y)-1)<=1e-9);const status=$('status');status.className='pill '+(unstable?'bad':'');status.textContent=unstable?(boundary?'Instável · polo em |z| = 1':'Instável · BIBO'):'Estável · BIBO';let note='Critério BIBO: ROC exterior aos polos efetivos; todos devem ter |p| < 1.';if(eff.canceled)note+=' '+eff.canceled+' par(es) polo–zero cancelado(s).';if(roots.filter(r=>r.type==='zero').length>roots.filter(r=>r.type==='pole').length)note+=' H(z) é imprópria (exige avanço temporal).';if(unstable)note+=' Curvas: avaliação formal em |z|=1; a TFTD de h[n] causal não existe.';$('diagnosisNote').textContent=note;
+$('zoomRead').textContent='±'+fmt(range,2);const selectedRoot=roots.find(r=>r.id===selected);$('deleteSelected').disabled=!selectedRoot;$('touchAdjust').hidden=!selectedRoot;if(selectedRoot)$('selectedCoords').textContent=(selectedRoot.type==='zero'?'○ ':'× ')+fmt(selectedRoot.x,2)+' '+(selectedRoot.y<0?'−':'+')+' j'+fmt(Math.abs(selectedRoot.y),2);$('omegaLabel').textContent='ω/π = '+fmt(omega/Math.PI,3);
+$('coordinates').textContent=selected!==null&&roots.some(r=>r.id===selected)?(()=>{const r=roots.find(r=>r.id===selected);return(r.type==='zero'?'○ ':'× ')+fmt(r.x,2)+' '+(r.y<0?'−':'+')+' j'+fmt(Math.abs(r.y),2)})():hover?'Re '+fmt(hover.x,2)+' · Im '+fmt(hover.y,2):'Re 0,00 · Im 0,00';
+let series=[];let mags=[];const count=720;for(let j=0;j<=count;j++){const w=2*Math.PI*j/count,s=calculate(w,eff);series.push({w,...s});if(Number.isFinite(s.magnitude))mags.push(s.magnitude)}mags.sort((a,b)=>a-b);let p99=mags.length?mags[Math.floor((mags.length-1)*.995)]:1;const yMax=niceCeil(Math.max(.2,p99*1.03));const probe=calculate(omega,eff);$('magValue').textContent=Number.isFinite(probe.magnitude)?fmt(probe.magnitude,4):'∞';$('phaseValue').textContent=Number.isFinite(probe.phase)?fmt(probe.phase/Math.PI,4):'—';paintPlane();renderPlot(magCanvas,'mag',series,yMax,probe);renderPlot(phaseCanvas,'phase',series,yMax,probe);renderFormula()}
+function schedule(){if(dirty)return;dirty=true;requestAnimationFrame(render)}
+function updateTool(){document.querySelectorAll('.tool').forEach(b=>b.classList.toggle('active',b.dataset.tool===tool));$('toolHint').textContent=({zero:'Clique em um espaço vazio para inserir um zero.',pole:'Clique em um espaço vazio para inserir um polo.',move:'Arraste um polo ou zero para movê-lo.',delete:'Clique em um polo ou zero para apagá-lo.'})[tool];plane.style.cursor=tool==='move'?'grab':tool==='delete'?'not-allowed':'crosshair'}
+function clamp(n){return Math.max(-range,Math.min(range,n))}
+function snapped(x,y){let xx=clamp(x),yy=clamp(y);return{x:Math.abs(xx)<.025?0:xx,y:Math.abs(yy)<.038?0:yy}}
+function addRoot(type,x,y){clearPresetActive();if(roots.length>=38){toast('Limite de 38 polos e zeros');return}let p=snapped(x,y);if(pairMode&&p.y!==0){const group=groupSeq++;roots.push({id:idSeq++,type,x:p.x,y:p.y,group});roots.push({id:idSeq++,type,x:p.x,y:-p.y,group});selected=roots[roots.length-2].id}else{roots.push({id:idSeq++,type,x:p.x,y:p.y,group:null});selected=roots[roots.length-1].id}schedule()}
+function removeRoot(id){clearPresetActive();const root=roots.find(r=>r.id===id);if(!root)return;const keepGroup=pairMode?root.group:null;roots=roots.filter(r=>r.id!==id&&(keepGroup===null||r.group!==keepGroup));selected=null;schedule()}
+function moveRoot(id,x,y){clearPresetActive();const root=roots.find(r=>r.id===id);if(!root)return;const p=snapped(x,y);root.x=p.x;root.y=p.y;if(pairMode){let partner=root.group!==null?roots.find(r=>r.id!==root.id&&r.group===root.group):null;if(p.y===0){if(partner)roots=roots.filter(r=>r.id!==partner.id);root.group=null}else if(partner){partner.x=p.x;partner.y=-p.y}else if(roots.length<38){const group=groupSeq++;root.group=group;roots.push({id:idSeq++,type:root.type,x:p.x,y:-p.y,group})}}schedule()}
+function enablePairs(){clearPresetActive();for(const type of ['pole','zero']){const entries=roots.filter(r=>r.type===type);const visited=new Set();for(const r of entries){if(visited.has(r.id)||Math.abs(r.y)<.038){r.group=null;if(Math.abs(r.y)<.038)r.y=0;visited.add(r.id);continue}let match=entries.find(other=>other.id!==r.id&&!visited.has(other.id)&&Math.hypot(other.x-r.x,other.y+r.y)<.035);let g=groupSeq++;r.group=g;visited.add(r.id);if(match){match.x=r.x;match.y=-r.y;match.group=g;visited.add(match.id)}else if(roots.length<38){roots.push({id:idSeq++,type,x:r.x,y:-r.y,group:g})}else r.group=null}}}
+function onDown(e){if(e.button!==0&&e.pointerType==='mouse')return;const {w,h}=setupCanvas(plane),g=geometry(w,h),m=coordFromEvent(e),r=hitRoot(m.x,m.y,g),p=pxToPoint(m.x,m.y,g);hover=snapped(p.x,p.y);if(!r&&tool==='move'){const probe=pointToPx(Math.cos(omega),Math.sin(omega),g);if(Math.hypot(m.x-probe.x,m.y-probe.y)<(e.pointerType==='mouse'?17:30)){dragging='probe';plane.setPointerCapture(e.pointerId);plane.style.cursor='grabbing';e.preventDefault();return}}if(r){if(tool==='delete'){removeRoot(r.id);e.preventDefault();return}selected=r.id;dragging=r.id;plane.setPointerCapture(e.pointerId);plane.style.cursor='grabbing';schedule();e.preventDefault();return}if(tool==='zero'||tool==='pole')addRoot(tool,p.x,p.y);else{selected=null;schedule()}e.preventDefault()}
+function onMove(e){const {w,h}=setupCanvas(plane),g=geometry(w,h),m=coordFromEvent(e),p=pxToPoint(m.x,m.y,g);hover=snapped(p.x,p.y);if(dragging==='probe'){let w=Math.atan2(g.cy-m.y,m.x-g.cx);omega=(w<0?w+2*Math.PI:w);$('omegaSlider').value=String(omega/Math.PI);schedule()}else if(dragging!==null){moveRoot(dragging,p.x,p.y)}else{const r=hitRoot(m.x,m.y,g);plane.style.cursor=r?tool==='delete'?'pointer':'grab':tool==='move'?'default':'crosshair';schedule()}}
+function onUp(){dragging=null;plane.style.cursor=tool==='move'?'grab':tool==='delete'?'not-allowed':'crosshair'}
+let toastTimer=null;function toast(msg){const box=$('toast');box.textContent=msg;box.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>box.classList.remove('show'),1800)}
+plane.addEventListener('pointerdown',onDown);plane.addEventListener('pointermove',onMove);plane.addEventListener('pointerup',onUp);plane.addEventListener('pointercancel',onUp);plane.addEventListener('pointerleave',()=>{if(dragging===null){hover=null;schedule()}});plane.addEventListener('contextmenu',e=>{e.preventDefault();const {w,h}=setupCanvas(plane),g=geometry(w,h),m=coordFromEvent(e),r=hitRoot(m.x,m.y,g);if(r)removeRoot(r.id)});
+document.querySelectorAll('.tool').forEach(b=>b.addEventListener('click',()=>{tool=b.dataset.tool;updateTool();schedule()}));$('deleteSelected').addEventListener('click',()=>{if(selected!==null)removeRoot(selected)});$('clearBtn').addEventListener('click',()=>{clearPresetActive();roots=[];selected=null;schedule()});$('resetTop').addEventListener('click',reset);
+document.querySelectorAll('[data-nudge]').forEach(b=>b.addEventListener('click',()=>{const root=roots.find(r=>r.id===selected);if(!root)return;const [dx,dy]=b.dataset.nudge.split(',').map(Number);moveRoot(root.id,Math.round((root.x+dx)*100)/100,Math.round((root.y+dy)*100)/100)}));$('conjugates').addEventListener('change',e=>{clearPresetActive();pairMode=e.target.checked;if(pairMode)enablePairs();else roots.forEach(r=>r.group=null);schedule()});$('vectors').addEventListener('change',e=>{showVectors=e.target.checked;schedule()});$('zoomIn').addEventListener('click',()=>{const i=zoomSteps.findLastIndex(v=>v<range-.01);range=zoomSteps[Math.max(0,i)];schedule()});$('zoomOut').addEventListener('click',()=>{const i=zoomSteps.findIndex(v=>v>range+.01);range=zoomSteps[i<0?zoomSteps.length-1:i];schedule()});
+ document.querySelectorAll('[data-preset]').forEach(button=>button.addEventListener('click',()=>loadPreset(button.dataset.preset)));
+$('omegaSlider').addEventListener('input',e=>{omega=Number(e.target.value)*Math.PI;schedule()});$('expanded').addEventListener('click',()=>{formulaMode='expanded';schedule()});$('factored').addEventListener('click',()=>{formulaMode='factored';schedule()});$('copyH').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(lastFormula)}catch(_){const ta=document.createElement('textarea');ta.value=lastFormula;document.body.appendChild(ta);ta.select();document.execCommand('copy');ta.remove()}toast('H(z) copiada!')});
+window.addEventListener('keydown',e=>{if((e.key==='Delete'||e.key==='Backspace')&&selected!==null&&!['INPUT','TEXTAREA'].includes(document.activeElement.tagName)){removeRoot(selected);e.preventDefault()}else if(e.key==='Escape'){selected=null;tool='move';updateTool();schedule()}});
+for(const c of [magCanvas,phaseCanvas]){c.addEventListener('pointermove',e=>{if(e.pointerType==='touch'&&e.buttons===0)return;const r=c.getBoundingClientRect();const x=e.clientX-r.left,normalized=Math.max(0,Math.min(1,(x-56)/(r.width-56-19)));omega=normalized*2*Math.PI;$('omegaSlider').value=String(omega/Math.PI);schedule()});c.addEventListener('pointerdown',e=>{const r=c.getBoundingClientRect(),normalized=Math.max(0,Math.min(1,(e.clientX-r.left-56)/(r.width-56-19)));omega=normalized*2*Math.PI;$('omegaSlider').value=String(omega/Math.PI);schedule()})}
+if(typeof ResizeObserver!=='undefined'){new ResizeObserver(()=>schedule()).observe(plane.parentElement);new ResizeObserver(()=>schedule()).observe(magCanvas);new ResizeObserver(()=>schedule()).observe(phaseCanvas)}else window.addEventListener('resize',schedule);
+reset();
+})();
+</script>
+</body>
+</html>
