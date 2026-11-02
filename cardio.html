@@ -1,0 +1,282 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0b1423">
+<title>CardioMotion | Monitor experimental por acelerômetro</title>
+<style>
+:root{color-scheme:dark;--bg:#0b1423;--panel:#142236;--border:#293a51;--muted:#a0b4c8;--fg:#ecf5ff;--cyan:#46d9db;--amber:#f3bb6a;--green:#68dbad;--red:#f4878a;--blue:#9fb5ff}
+*{box-sizing:border-box}body{background:radial-gradient(ellipse at 10% -10%,#1a3248 0%,transparent 38%),var(--bg);margin:0;font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:var(--fg);line-height:1.45}
+main{max-width:1090px;padding:22px 18px 48px;margin:auto}header{display:flex;align-items:center;gap:12px;margin-bottom:18px}header .mark{width:45px;height:45px;background:linear-gradient(145deg,#39c9c8,#4565b6);display:grid;place-items:center;border-radius:14px;font-size:26px;color:#fff}h1{font-size:clamp(1.35rem,4vw,1.9rem);margin:0;letter-spacing:-.03em}h2{font-size:1.02rem;margin:0 0 9px}p{margin:6px 0}small,.muted{color:var(--muted)}.lead{color:var(--muted);font-size:.88rem;margin-top:2px}button,select,input{font:inherit}button{border:1px solid #4b6580;background:#243850;color:white;border-radius:10px;padding:11px 14px;cursor:pointer;font-weight:650}button.primary{border-color:#33c9bd;background:#26aca9;color:#051a23}button:disabled{opacity:.42;cursor:not-allowed}button:hover:not(:disabled){filter:brightness(1.15)}button:focus-visible{outline:3px solid #8bdff3;outline-offset:2px}.toolbar{display:flex;gap:9px;flex-wrap:wrap;margin:18px 0 12px}.toolbar button{flex:1 1 120px}.status{display:flex;align-items:flex-start;gap:10px;padding:11px 13px;border:1px solid var(--border);border-radius:12px;background:#122136;font-size:.88rem;min-height:46px}.dot{border-radius:50%;height:9px;width:9px;flex:none;background:#778b9d;margin-top:6px}.dot.on{background:var(--green);box-shadow:0 0 9px #5edca766}.dot.warn{background:var(--amber)}.dot.err{background:var(--red)}.values{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:15px 0}.metric{background:linear-gradient(160deg,#182b41,#122136);border:1px solid var(--border);border-radius:16px;padding:19px;min-width:0}.metric .name{color:var(--muted);font-size:.9rem}.metric .reading{font-size:clamp(2.5rem,9vw,4.4rem);font-weight:760;letter-spacing:-.05em;line-height:1.17;margin:12px 0 8px}.metric .reading small{font-size:.24em;font-weight:500;letter-spacing:0}.metric.resp .reading{color:var(--cyan)}.metric.heart .reading{color:var(--amber)}.sub{font-size:.83rem;color:var(--muted)}.quality{display:inline-block;font-size:.75rem;font-weight:700;letter-spacing:.02em;margin-top:10px;padding:4px 9px;border-radius:20px;background:#29394b;color:var(--muted)}.quality.good{background:#184d43;color:#90e9bd}.quality.mid{background:#59452b;color:#ffd394}.quality.bad{background:#4a2e3d;color:#ffbec2}.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}.panel{border:1px solid var(--border);border-radius:14px;background:var(--panel);padding:14px;margin-bottom:12px;min-width:0}.graphhead{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:.84rem;margin-bottom:6px}.graphhead .units{color:var(--muted);font-size:.72rem}canvas{width:100%;height:180px;display:block;border-radius:8px;background:#0d1a2b}.telemetry{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:12px 0}.telemetry div{border:1px solid var(--border);padding:10px;border-radius:10px;background:#122036}.telemetry .num{display:block;font-size:1.13rem;font-variant-numeric:tabular-nums;font-weight:700}.telemetry .lab{display:block;color:var(--muted);font-size:.73rem;margin-top:2px}.settings{display:flex;align-items:center;gap:16px;flex-wrap:wrap;font-size:.85rem;color:var(--muted);margin:12px 0}.settings label{display:flex;align-items:center;gap:6px}.settings input[type=number]{background:#0b1726;color:white;padding:6px;border:1px solid #526276;width:68px;border-radius:7px}.how{font-size:.88rem;color:#c3d4e4}.how strong{color:#eef9fe}details{margin-top:9px;color:#bfcfdf}summary{cursor:pointer;font-weight:650;color:#dfeefa}.footer{font-size:.78rem;color:var(--muted);margin:14px 0}.hide{display:none!important}a{color:#94e9eb}code{color:#d3e7ff}@media(max-width:680px){.grid{grid-template-columns:1fr}.metric{padding:14px}.telemetry{grid-template-columns:repeat(2,1fr)}canvas{height:155px}main{padding:16px 12px 40px}}@media(max-width:385px){.values{gap:8px}.metric .name{font-size:.78rem}.metric .reading{font-size:2.5rem}.toolbar button{flex:1 1 42%}}
+</style>
+</head>
+<body>
+<main>
+<header><div class="mark" aria-hidden="true">∿</div><div><h1>CardioMotion</h1><div class="lead">Sismocardiografia e movimento respiratório · acelerômetro do celular · protótipo de pesquisa</div></div></header>
+<div class="panel how"><strong>Posicionamento:</strong> pessoa deitada de costas, respirando normalmente. Coloque o telefone sobre o esterno, alinhado ao tórax, com a tela voltada para cima. Evite falar, tocar no aparelho ou mover o corpo durante a medição. O equipamento não deve comprimir o tórax nem dificultar a respiração.</div>
+<div class="toolbar"><button class="primary" id="start">▶ Iniciar medição</button><button id="stop" disabled>■ Parar</button><button id="demo">◉ Simulação de teste</button><button id="export" disabled>↓ Exportar CSV</button></div>
+<div class="status" role="status" aria-live="polite"><span class="dot" id="dot"></span><span id="status">Pronto para iniciar. O modo de simulação serve apenas para demonstrar e testar os algoritmos.</span></div>
+<div class="values">
+<section class="metric heart"><div class="name">Frequência cardíaca estimada</div><div class="reading"><span id="hr">—</span> <small>bpm</small></div><div class="sub" id="hrdetail">Aguardando sinal cardíaco</div><span class="quality" id="hrquality">Não avaliada</span></section>
+<section class="metric resp"><div class="name">Frequência respiratória estimada</div><div class="reading"><span id="rr">—</span> <small>irpm</small></div><div class="sub" id="rrdetail">Aguardando movimento respiratório</div><span class="quality" id="rrquality">Não avaliada</span></section>
+</div>
+<div class="telemetry"><div><span class="num" id="sampling">—</span><span class="lab">Amostragem efetiva (Hz)</span></div><div><span class="num" id="elapsed">0 s</span><span class="lab">Registro contínuo</span></div><div><span class="num" id="movement">—</span><span class="lab">Movimento / artefatos</span></div><div><span class="num" id="sensorname">—</span><span class="lab">Fonte do acelerômetro</span></div></div>
+<div class="grid">
+<section class="panel"><div class="graphhead"><strong>Respiração</strong><span class="units">componente lenta · escala adaptativa · últimos 25 s</span></div><canvas id="respplot" role="img" aria-label="Traçado de movimento respiratório"></canvas></section>
+<section class="panel"><div class="graphhead"><strong>Vibração cardíaca</strong><span class="units">SCG, banda 4–16 Hz · escala adaptativa · últimos 10 s</span></div><canvas id="heartplot" role="img" aria-label="Traçado de vibração torácica de alta frequência"></canvas></section>
+</div>
+<div class="settings" id="demoSettings"><span>Simulação:</span><label>FC <input aria-label="Frequência cardíaca simulada" id="demohr" type="number" min="45" max="150" value="75"> bpm</label><label>FR <input aria-label="Frequência respiratória simulada" id="demorr" type="number" min="6" max="30" value="16"> irpm</label><label><input id="demomotion" type="checkbox"> Introduzir movimentos</label></div>
+<section class="panel how">
+<h2>Como interpretar</h2>
+<p>A respiração é estimada a partir de oscilações lentas da aceleração e da inclinação torácica. Os batimentos são inferidos por oscilações mecânicas de pequena amplitude associadas à atividade cardíaca (<em>sismocardiografia</em>), utilizando a modulação de energia do sinal filtrado. Os três eixos são analisados automaticamente.</p>
+<p>As primeiras estimativas requerem tipicamente <strong>15–25 segundos para FC</strong> e <strong>25–40 segundos para FR</strong>. A medição pode permanecer indisponível quando não houver periodicidade suficientemente consistente, quando houver movimento ou quando a frequência de aquisição for inadequada. A precisão depende do aparelho, do posicionamento e do contato com o tórax.</p>
+<details><summary>Algoritmo e limitações técnicas</summary><p>O processamento usa interpolação temporal uniforme, filtros Butterworth aplicados nos dois sentidos, análise de componentes principais (PCA), autocorrelação normalizada, periodograma, comparação entre trechos e indicadores de movimento. Uma medida é exibida somente se a evidência de periodicidade ultrapassar limiares internos de qualidade. Esses limiares são heurísticos e não representam validação clínica.</p><p>O Chrome costuma limitar os sensores inerciais a 60 Hz. Isso é suficiente para explorar parte das vibrações cardiogênicas, mas é inferior aos 100–200 Hz frequentemente empregados em trabalhos de sismocardiografia com aplicativos nativos. Alguns aparelhos não expõem resolução e relação sinal-ruído suficientes para estimar FC de maneira confiável.</p><p>Não é um oxímetro, eletrocardiógrafo ou monitor de apneia. Não fornece diagnóstico nem monitorização clínica contínua. Não deve ser utilizado para decisões de tratamento ou em situações de emergência. Os dados ficam no dispositivo e só são exportados se você pressionar o botão.</p></details>
+</section>
+<div class="footer">Requer Chrome Android com acesso aos sensores e página autorizada (preferencialmente HTTPS). Mantenha a aba ativa e a tela ligada. O modo «Simulação de teste» nunca representa medição de uma pessoa.</div>
+</main>
+<script>
+'use strict';
+// CardioMotion 1.0 — implementação local, independente de bibliotecas e de serviços externos.
+// Unidades: aceleração em m/s², tempos em segundos, frequências em Hz.
+const $ = id => document.getElementById(id);
+const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
+const mean=a=>a.length?a.reduce((s,x)=>s+x,0)/a.length:0;
+const rms=a=>a.length?Math.sqrt(a.reduce((s,x)=>s+x*x,0)/a.length):0;
+function med(a){if(!a.length)return NaN;const s=[...a].sort((x,y)=>x-y),m=s.length>>1;return s.length%2?s[m]:(s[m-1]+s[m])/2;}
+function quantile(a,q){if(!a.length)return NaN;const b=[...a].sort((x,y)=>x-y);return b[Math.round((b.length-1)*q)];}
+function std(a){if(!a.length)return 0;const m=mean(a);return Math.sqrt(mean(a.map(v=>(v-m)**2)));}
+function biquad(fs,fc,kind){fc=clamp(fc,.012,fs*.46);const omega=2*Math.PI*fc/fs,c=Math.cos(omega),s=Math.sin(omega),alpha=s/Math.SQRT2;let b0,b1,b2;
+ if(kind==='lp'){b0=(1-c)/2;b1=1-c;b2=(1-c)/2;}else{b0=(1+c)/2;b1=-(1+c);b2=(1+c)/2;}
+ const a0=1+alpha;return [b0/a0,b1/a0,b2/a0,-2*c/a0,(1-alpha)/a0];}
+function filterOnce(a,co){const [b0,b1,b2,a1,a2]=co;let z1=0,z2=0;const out=new Array(a.length);
+ for(let i=0;i<a.length;i++){const x=a[i],y=b0*x+z1;z1=b1*x-a1*y+z2;z2=b2*x-a2*y;out[i]=y;}return out;}
+// Forward/backward biquads, with reflected boundary samples to reduce transients.
+function zpFilter(a,fs,lo,hi){if(!a.length)return [];let n=a.length,pad=Math.min(Math.round(fs*(lo&&lo<.3?7:1.2)),Math.floor(n/3));
+ // Retirar o nível DC antes de filtrar evita transientes artificiais da
+ // gravidade (~9,81 m/s²), que podem simular oscilações respiratórias.
+ const dc=mean(a),centered=a.map(v=>v-dc);
+ let out=[];for(let i=pad;i>=1;i--)out.push(2*centered[0]-centered[i]);out.push(...centered);
+ for(let i=1;i<=pad;i++)out.push(2*centered[n-1]-centered[n-1-i]);
+ for(const [type,f] of [['hp',lo],['lp',hi]])if(f&&f<fs*.46){const b=biquad(fs,f,type);out=filterOnce(out,b);out=filterOnce(out.reverse(),b).reverse();}
+ return out.slice(pad,pad+n);}
+function pcaVector(channels){const n=channels[0].length,means=channels.map(mean),cov=Array.from({length:3},()=>[0,0,0]);
+ for(let i=0;i<n;i++){const d=channels.map((a,k)=>a[i]-means[k]);for(let j=0;j<3;j++)for(let k=0;k<3;k++)cov[j][k]+=d[j]*d[k];}
+ let v=[.577,.577,.577];for(let i=0;i<22;i++){let w=cov.map(row=>row.reduce((s,c,j)=>s+c*v[j],0)),m=Math.hypot(...w);if(m<1e-15)break;v=w.map(x=>x/m);}return v;}
+function projection(channels,v){return channels[0].map((_,i)=>channels[0][i]*v[0]+channels[1][i]*v[1]+channels[2][i]*v[2]);}
+function decimate(a,originalFs,newMax){const d=Math.max(1,Math.floor(originalFs/newMax));return {sig:a.filter((_,i)=>i%d===0),fs:originalFs/d};}
+// Busca espectral usando DFT em frequências fisiológicas candidatas, sem dependências externas.
+function spectrum(a,fs,minHz,maxHz,step){const n=a.length;if(n<25)return null;const mu=mean(a),sig=a.map((v,i)=>(v-mu)*(.5-.5*Math.cos(2*Math.PI*i/(n-1))));let powers=[];
+ for(let f=minHz;f<=maxHz+1e-7;f+=step){let re=0,im=0,phase=0,delta=2*Math.PI*f/fs;const cd=Math.cos(delta),sd=Math.sin(delta);let cr=1,ci=0;
+  for(let i=0;i<n;i++){re+=sig[i]*cr;im+=sig[i]*ci;const next=cr*cd-ci*sd;ci=cr*sd+ci*cd;cr=next;}powers.push({f,p:re*re+im*im});}
+ if(!powers.length)return null;const top=powers.reduce((a,b)=>a.p>b.p?a:b);const avg=mean(powers.map(p=>p.p));return {freq:top.f,ratio:top.p/(avg+1e-20),powers};}
+// Autocorrelação com normalização por energia efetivamente sobreposta.
+function acValues(a,fs,minHz,maxHz){const n=a.length,mu=mean(a),x=a.map(v=>v-mu),start=Math.max(2,Math.ceil(fs/maxHz)),end=Math.min(n-3,Math.floor(fs/minHz));let cum=new Float64Array(n+1);for(let i=0;i<n;i++)cum[i+1]=cum[i]+x[i]*x[i];
+ const r=[];for(let k=start;k<=end;k++){let dot=0;for(let i=0;i<n-k;i++)dot+=x[i]*x[i+k];const den=Math.sqrt(Math.max(0,cum[n-k])*Math.max(0,cum[n]-cum[k]));r.push({lag:k,cor:den>1e-15?dot/den:0});}return r;}
+function periodic(a,fs,minHz,maxHz,isHeart=false){if(a.length/fs<8)return null;
+ const d=decimate(a,fs,isHeart?24:10),data=d.sig,sr=d.fs;
+ const spec=spectrum(data,sr,minHz,maxHz,isHeart?.035:.009);
+ if(!spec)return null;
+ let ac=acValues(data,sr,minHz,maxHz);
+ if(!ac.length)return null;
+ let candidates=[];
+ for(let i=1;i<ac.length-1;i++)if(ac[i].cor>=ac[i-1].cor&&ac[i].cor>=ac[i+1].cor){const point=ac[i];
+ // Interpolação parabólica do máximo da autocorrelação: reduz quantização
+ // temporal de bpm em frequências de aquisição de 25–60 Hz.
+ const l=ac[i-1].cor,c=point.cor,r=ac[i+1].cor,den=l-2*c+r;
+ const fraction=Math.abs(den)>1e-12?clamp(.5*(l-r)/den,-.5,.5):0;
+ const hz=clamp(sr/(point.lag+fraction),minHz,maxHz);
+ const specAgree=Math.abs(Math.log(hz/spec.freq));const coherence=Math.exp(-.5*(specAgree/(isHeart?.19:.16))**2);
+ const extension=ac.find(p=>Math.abs(p.lag-2*point.lag)<=1)?.cor||0;
+ const score=point.cor+.20*Math.max(0,extension)+.12*coherence;
+ candidates.push({hz,corr:point.cor,score,coherence});}
+ if(!candidates.length){let p=ac.reduce((u,v)=>u.cor>v.cor?u:v);candidates=[{hz:sr/p.lag,corr:p.cor,score:p.cor,coherence:0}];}
+ candidates.sort((a,b)=>b.score-a.score);
+ let best=candidates[0];
+ // Consistência temporal: duas metades, periodogramas independentes.
+ const a1=data.slice(0,Math.floor(data.length/2)),a2=data.slice(Math.floor(data.length/2));
+ const half1=spectrum(a1,sr,minHz,maxHz,isHeart?.05:.016),half2=spectrum(a2,sr,minHz,maxHz,isHeart?.05:.016);
+ const mismatch=half1&&half2?Math.abs(Math.log(half1.freq/half2.freq)):1;
+ const stability=Math.exp(-.5*(mismatch/(isHeart?.22:.26))**2);
+ const cycles=data.length/sr*best.hz;
+ // Score heurístico (0–1), não é uma probabilidade clínica de acerto.
+ const corrScore=clamp((best.corr-(isHeart?.12:.14))/(isHeart?.55:.65),0,1);
+ const sharp=clamp((spec.ratio-1.8)/(isHeart?7:6),0,1);
+ const specMatch=Math.exp(-.5*(Math.log(best.hz/spec.freq)/(isHeart?.25:.2))**2);
+ const timeEvidence=clamp((cycles-2.2)/1.8,0,1);
+ let quality=(.49*corrScore+.19*sharp+.18*specMatch+.14*stability)*(.5+.5*timeEvidence);
+ if(best.corr<.24 || spec.ratio<2.2)quality*=.6;
+ if(specMatch<.25)quality*=.3;
+ if(stability<.2)quality*=.65;
+ return {rate:best.hz*60,quality:clamp(quality,0,1),cor:best.corr,ratio:spec.ratio,stable:stability,agree:specMatch,cycles};}
+function chooseCandidate(list){return list.filter(Boolean).sort((a,b)=>b.quality-a.quality)[0]||null;}
+function resample(samples){if(samples.length<50)return null;
+ // Descarta segmentos anteriores a pausas grandes (p.ex., mudança de aba).
+ let pos=0;for(let i=1;i<samples.length;i++)if(samples[i].t-samples[i-1].t>.30)pos=i;
+ let raw=samples.slice(pos);if(raw.length<50)return null;
+ const last=raw[raw.length-1].t,first=Math.max(raw[0].t,last-55);raw=raw.filter(p=>p.t>=first);
+ const dts=[];for(let i=1;i<raw.length;i++){const d=raw[i].t-raw[i-1].t;if(d>.004&&d<.16)dts.push(d);}
+ const dt=med(dts);if(!Number.isFinite(dt))return null;
+ const medRate=1/dt,eff=(raw.length-1)/(raw.at(-1).t-raw[0].t);
+ const fs=clamp(Math.round(Math.min(medRate,eff,50)),10,50),duration=raw.at(-1).t-raw[0].t;
+ const n=Math.floor(duration*fs);if(n<25)return null;
+ let ch=[new Array(n),new Array(n),new Array(n)],j=0;
+ for(let i=0;i<n;i++){let t=last-(n-1-i)/fs;while(j<raw.length-2&&raw[j+1].t<t)j++;
+  const a=raw[j],b=raw[j+1],u=clamp((t-a.t)/(b.t-a.t||1),0,1);
+  ch[0][i]=a.x+(b.x-a.x)*u;ch[1][i]=a.y+(b.y-a.y)*u;ch[2][i]=a.z+(b.z-a.z)*u;}
+ return {ch,fs,actualRate:eff,duration,n,raw};}
+function analyze(samples){const u=resample(samples);if(!u)return {rr:null,hr:null,respPlot:[],heartPlot:[],actualRate:0,duration:0,motion:'—',cause:'Poucas amostras'};
+ const {ch,fs,duration}=u,winLen=ch[0].length;
+ let motionLow=ch.map(a=>zpFilter(a,fs,.8,Math.min(8,fs*.4)));
+ const segmentRms=[];
+ for(let i=0;i<winLen-fs*.8;i+=fs){let total=0,count=0;
+  for(let j=i;j<Math.min(winLen,i+fs);j++){total+=motionLow[0][j]**2+motionLow[1][j]**2+motionLow[2][j]**2;count++;}
+  segmentRms.push(Math.sqrt(total/Math.max(1,count)));
+ }
+ const recentRms=Math.hypot(...motionLow.map(a=>rms(a.slice(-Math.min(a.length,fs*4)))));
+ // Detecta também artefatos ocorridos antes dos últimos segundos.
+ const extreme=quantile(segmentRms,.95)||0;
+ const motionFraction=segmentRms.filter(v=>v>.13).length/Math.max(1,segmentRms.length);
+ let movement=(recentRms>.16||extreme>.16||motionFraction>.045)?'Alto':
+  (recentRms>.065||extreme>.065)?'Moderado':'Baixo';
+ let respPlot=[],heartPlot=[],resp=null,heart=null;
+ if(duration>=17){const slow=ch.map(a=>zpFilter(a,fs,.075,.72));const pc=projection(slow,pcaVector(slow));respPlot=pc;
+  if(duration>=23){let arr=[pc,...slow];const candidates=arr.map(a=>{
+    const edge=Math.min(Math.round(fs*2),Math.floor(a.length/8));const t=a.slice(edge,a.length-edge),size=rms(t);
+    if(size<.00055)return null;let p=periodic(t,fs,.085,.63);if(!p)return null;
+    p.quality*=clamp((size-.00045)/.0015,0,1);return p;});resp=chooseCandidate(candidates);}
+ }
+ if(duration>=12&&fs>=25){const hi=Math.min(16,fs*.40),fast=ch.map(a=>zpFilter(a,fs,4,hi));const pca=projection(fast,pcaVector(fast));heartPlot=pca;
+  // Transformação de energia cardiomecânica: retificação, suavização, remoção da tendência.
+  const fusion=fast[0].map((_,i)=>Math.hypot(fast[0][i],fast[1][i],fast[2][i]));
+  const envelopes=[fusion.map(x=>x),pca.map(Math.abs),...fast.map(a=>a.map(Math.abs))];
+  const candidates=envelopes.map(env=>{
+    const energy=rms(env),base=rms(env.slice(0,Math.max(1,Math.round(fs*2))));
+    if(energy<.00028)return null;
+    const filtered=zpFilter(env,fs,.55,Math.min(3.8,fs*.17));const trim=Math.min(Math.round(fs*1.5),Math.floor(filtered.length/8));
+    const s=filtered.slice(trim,filtered.length-trim);let p=periodic(s,fs,.70,2.9,true);
+    if(p){p.quality*=clamp((energy-.0002)/.0012,0,1);if(base>0&&energy/base>25)p.quality*=.7;}return p;});
+  heart=chooseCandidate(candidates);
+ }
+ // Um grande movimento recente invalida a estimativa: não converter artefato em FC/FR.
+ if(movement==='Alto'){if(heart)heart.quality*=.22;if(resp)resp.quality*=.35;}
+ else if(movement==='Moderado'){if(heart)heart.quality*=.75;if(resp)resp.quality*=.82;}
+ if(fs<35&&heart)heart.quality*=clamp((fs-20)/15,.3,1);
+ // Penaliza observações muito curtas e valores discordantes nos períodos de revisão.
+ return {rr:resp,hr:heart,respPlot,heartPlot,actualRate:u.actualRate,duration,motion:movement,fs,raw:u.raw};}
+const app={mode:'idle',data:[],sensor:null,handler:null,timer:null,drawTimer:null,fallBackTimer:null,token:0,source:'—',syntheticTime:0,lastReading:0,analysis:null,demoStart:0,noDataMessage:''};
+function status(msg,level='idle'){ $('status').textContent=msg;$('dot').className='dot '+(level==='ok'?'on':level==='warn'?'warn':level==='error'?'err':'');}
+function sample(t,x,y,z,src){if(app.mode==='idle'||![t,x,y,z].every(Number.isFinite))return;
+ const a=app.data.at(-1);if(a&&t-a.t<.003)return;if(a&&t<a.t)return;
+ app.data.push({t,x,y,z,src:src||app.source});app.lastReading=performance.now()/1000;
+ const cutoff=t-190;while(app.data.length>1&&app.data[0].t<cutoff)app.data.shift();
+ if(app.data.length%20===0)$('export').disabled=false;
+}
+function clearDisplays(){for(let id of ['hr','rr','sampling'])$(id).textContent='—';$('elapsed').textContent='0 s';$('movement').textContent='—';$('hrdetail').textContent='Aguardando sinal cardíaco';$('rrdetail').textContent='Aguardando movimento respiratório';setQuality('hr',null);setQuality('rr',null);app.analysis=null;drawGraph('respplot',[],null);drawGraph('heartplot',[],null);}
+function setQuality(type,q){const el=$(type+'quality');el.className='quality';if(q===null){el.textContent='Não avaliada';return;}if(q>=.72){el.classList.add('good');el.textContent='Sinal consistente';}else if(q>=.55){el.classList.add('mid');el.textContent='Sinal moderado';}else{el.classList.add('bad');el.textContent='Sinal insuficiente';}}
+function showEst(id,p,duration,minimum,reason){const ok=p&&p.quality>=.55&&duration>=minimum;
+ $(id).textContent=ok?p.rate.toFixed(0):'—';setQuality(id,p?p.quality:null);
+ const txt=$(id+'detail');if(duration<minimum)txt.textContent=`Coletando (${Math.max(0,Math.ceil(minimum-duration))} s até análise inicial)`;
+ else if(!p)txt.textContent='Vibração periódica não identificada';
+ else if(p.quality<.55)txt.textContent='Qualidade insuficiente: ajuste a posição e evite movimentos';
+ else txt.textContent=`Índice heurístico ${Math.round(100*p.quality)}/100 · não clínico`;
+}
+function tick(){if(app.mode==='idle')return;
+ if(app.mode==='sensor'&&performance.now()/1000-app.lastReading>3.8){
+  $('hr').textContent='—';$('rr').textContent='—';
+  $('hrdetail').textContent='Amostras interrompidas';$('rrdetail').textContent='Amostras interrompidas';
+  setQuality('hr',null);setQuality('rr',null);
+  status('Sem novas amostras. Mantenha a aba em primeiro plano; verifique autorização do sensor.','warn');
+  return;
+ }
+ if(app.data.length<25)return;
+ try{const a=analyze(app.data);app.analysis=a;
+ $('sampling').textContent=a.actualRate? a.actualRate.toFixed(1):'—';$('elapsed').textContent=Math.floor(a.duration)+' s';$('movement').textContent=a.motion;
+ $('sensorname').textContent=app.source;
+ showEst('hr',a.hr,a.duration,15);showEst('rr',a.rr,a.duration,23);
+ drawGraph('respplot',a.respPlot,a.fs,25,'#46d9db');drawGraph('heartplot',a.heartPlot,a.fs,10,'#f3bb6a');
+ if(app.mode==='sensor'&&a.actualRate>0&&performance.now()/1000-app.lastReading<3.8){
+  status(a.motion==='Alto'?'Movimento excessivo; estimativas suspensas.':'Capturando sinal real · '+(a.duration<25?'Aguardando janela de análise':'análise em tempo real'),a.motion==='Alto'?'warn':'ok');}
+ }catch(err){console.error('Falha no processamento',err);status('Erro de processamento: '+err.message,'error');}}
+function drawGraph(id,vals,fs,maxSeconds=25,color='#46d9db'){const c=$(id),rect=c.getBoundingClientRect();if(!rect.width)return;
+ const dpr=Math.min(window.devicePixelRatio||1,2),w=Math.round(rect.width*dpr),h=Math.round(rect.height*dpr);
+ if(c.width!==w||c.height!==h){c.width=w;c.height=h;}
+ const g=c.getContext('2d');g.clearRect(0,0,w,h);g.fillStyle='#0d1a2b';g.fillRect(0,0,w,h);
+ g.strokeStyle='#23354c';g.lineWidth=1*dpr;
+ for(let j=1;j<5;j++){let x=w*j/5;g.beginPath();g.moveTo(x,0);g.lineTo(x,h);g.stroke();}
+ for(let j=1;j<4;j++){let y=h*j/4;g.beginPath();g.moveTo(0,y);g.lineTo(w,y);g.stroke();}
+ if(!fs||!vals||!vals.length){g.fillStyle='#849aaf';g.font=`${12*dpr}px system-ui`;g.textAlign='center';g.fillText('Aguardando dados',w/2,h/2);return;}
+ const n=Math.min(vals.length,Math.floor(fs*maxSeconds)),sub=vals.slice(-n);if(n<5)return;
+ const m=mean(sub),span=Math.max(quantile(sub.map(x=>Math.abs(x-m)),.97)*1.65,1e-5);
+ g.beginPath();g.strokeStyle=color;g.lineWidth=1.65*dpr;for(let i=0;i<sub.length;i++){
+  const x=w*i/(sub.length-1),y=clamp(h/2-(sub[i]-m)*h*.42/span,3*dpr,h-3*dpr);if(i===0)g.moveTo(x,y);else g.lineTo(x,y);}
+ g.stroke();}
+function resetButtons(active){$('start').disabled=active;$('stop').disabled=!active;$('demo').disabled=active;}
+function cleanup(){app.token++;clearInterval(app.syntheticTimer);app.syntheticTimer=null;clearInterval(app.timer);clearInterval(app.drawTimer);clearTimeout(app.fallBackTimer);if(app.sensor){try{app.sensor.stop();}catch(e){}app.sensor=null;}if(app.handler){window.removeEventListener('devicemotion',app.handler);app.handler=null;}app.timer=null;app.mode='idle';resetButtons(false);}
+function stop(){cleanup();status('Aquisição interrompida. Os dados permanecem apenas nesta página até serem descartados ou exportados.');}
+function begin(mode){cleanup();app.mode=mode;app.data=[];app.source=mode==='demo'?'Sintético':'—';app.lastReading=performance.now()/1000;app.syntheticTime=0;clearDisplays();resetButtons(true);$('sensorname').textContent=app.source;
+ app.timer=setInterval(tick,1850);app.drawTimer=setInterval(()=>{
+   if(!app.analysis||app.mode==='idle')return;const a=app.analysis;drawGraph('respplot',a.respPlot,a.fs,25,'#46d9db');drawGraph('heartplot',a.heartPlot,a.fs,10,'#f3bb6a');},650);
+ status(mode==='demo'?'SIMULAÇÃO SINTÉTICA — não mede uma pessoa':'Solicitando acesso ao acelerômetro…',mode==='demo'?'warn':'idle');
+}
+function startSynthetic(){begin('demo');app.demoStart=performance.now()/1000;const token=app.token;
+ app.syntheticTimer=setInterval(()=>{if(app.mode!=='demo'||token!==app.token)return;
+ const now=performance.now()/1000,t=now-app.demoStart,hr=clamp(Number($('demohr').value)||75,45,150),rr=clamp(Number($('demorr').value)||16,6,30);
+ const dt=1/60;const last=app.syntheticTime;const end=t;
+ for(let s=last+dt;s<=end;s+=dt){const breath=2*Math.PI*rr*s/60,beatPhase=((s*hr/60)%1);
+   // Pacote de oscilações de alta frequência a cada sístole (SCG sintético simplificado).
+   const pulse=Math.exp(-.5*((beatPhase-.13)/.07)**2)+.45*Math.exp(-.5*((beatPhase-.43)/.045)**2);
+   const heart=pulse*(.011*Math.sin(2*Math.PI*11.5*s)+.004*Math.sin(2*Math.PI*15.5*s));
+   const artifact=$('demomotion').checked&&(Math.sin(s*2*Math.PI*.18)>.87)?.25*Math.sin(2*Math.PI*1.4*s):0;
+   const x=.11*Math.sin(breath)+heart*.43+artifact+(.0018*(Math.random()-.5));
+   const y=.06*Math.sin(breath+.55)+heart*.28+artifact*.3+(.0018*(Math.random()-.5));
+   const z=9.81+.045*Math.cos(breath)+heart+artifact*.55+(.0018*(Math.random()-.5));
+   sample(app.demoStart+s,x,y,z,'Simulação');app.syntheticTime=s;
+ }
+ },50);
+ app.syntheticTimerToken=token;}
+async function beginReal(){begin('sensor');const token=app.token;
+ const context=window.isSecureContext?'seguro':'não seguro';
+ if(!window.isSecureContext){status('Contexto não seguro ('+context+'). Abra a página via HTTPS. Tentando alternativa DeviceMotion.','warn');}
+ if(typeof window.Accelerometer==='function'&&window.isSecureContext){
+  try{const sensor=new Accelerometer({frequency:60});app.sensor=sensor;
+   sensor.addEventListener('reading',()=>{if(app.token!==token||app.mode!=='sensor')return;
+    const t=Number.isFinite(sensor.timestamp)&&Math.abs(sensor.timestamp/1000-performance.now()/1000)<30?sensor.timestamp/1000:performance.now()/1000;
+    sample(t,sensor.x,sensor.y,sensor.z,'Generic Sensor');app.source='Generic Sensor';});
+   sensor.addEventListener('error',e=>{if(app.token!==token||app.mode!=='sensor')return;
+    console.warn('Falha em Generic Sensor:',e.error);fallback(token,e.error?.name||'Erro do sensor');});
+   sensor.start();app.fallBackTimer=setTimeout(()=>{if(app.token===token&&app.mode==='sensor'&&app.data.length<8)fallback(token,'Nenhuma amostra recebida');},2600);
+   return;
+  }catch(e){console.warn('Generic Sensor indisponível:',e);app.sensor=null;}}
+ await fallback(token,'Acelerômetro genérico indisponível');}
+async function fallback(token,reason){if(app.token!==token||app.mode!=='sensor')return;
+ clearTimeout(app.fallBackTimer);
+ if(app.sensor){try{app.sensor.stop();}catch(e){}app.sensor=null;}
+ if(app.handler)return;
+ if(typeof window.DeviceMotionEvent==='undefined'){status('Este navegador não oferece APIs de movimento acessíveis. Tente Chrome Android por HTTPS.','error');return;}
+ try{if(typeof DeviceMotionEvent.requestPermission==='function'){
+  const result=await DeviceMotionEvent.requestPermission();if(result!=='granted')throw Error('Permissão negada');}}
+ catch(e){status('Permissão de movimento indisponível: '+e.message,'error');return;}
+ if(app.token!==token)return;
+ app.source='DeviceMotion';$('sensorname').textContent=app.source;status('Tentando DeviceMotion · '+reason,'warn');
+ app.handler=e=>{if(app.token!==token||app.mode!=='sensor')return;
+  let a=e.accelerationIncludingGravity;
+  if(!a||![a.x,a.y,a.z].every(Number.isFinite))a=e.acceleration;
+  if(!a||![a.x,a.y,a.z].every(Number.isFinite))return;
+  sample(Number.isFinite(e.timeStamp)&&Math.abs(e.timeStamp/1000-performance.now()/1000)<30?e.timeStamp/1000:performance.now()/1000,a.x,a.y,a.z,'DeviceMotion');};
+ window.addEventListener('devicemotion',app.handler,{passive:true});
+ app.fallBackTimer=setTimeout(()=>{if(app.token===token&&app.data.length<8)status('Não chegaram amostras. Verifique Chrome Android, HTTPS e permissões de sensores do site.','error');},3900);
+}
+function saveCsv(){if(!app.data.length)return;
+ const rows=['tempo_s,ax_m_s2,ay_m_s2,az_m_s2,fonte'];const t0=app.data[0].t;
+ for(const p of app.data)rows.push(`${(p.t-t0).toFixed(5)},${p.x.toFixed(7)},${p.y.toFixed(7)},${p.z.toFixed(7)},${p.src}`);
+ const blob=new Blob([rows.join('\n')],{type:'text/csv;charset=utf-8'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='cardiomotion_'+(app.mode==='demo'?'SIMULACAO_':'')+new Date().toISOString().replace(/[:.]/g,'-')+'.csv';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);}
+$('start').addEventListener('click',beginReal);$('stop').addEventListener('click',stop);$('demo').addEventListener('click',startSynthetic);$('export').addEventListener('click',saveCsv);
+window.addEventListener('resize',()=>{if(app.analysis){const a=app.analysis;drawGraph('respplot',a.respPlot,a.fs,25,'#46d9db');drawGraph('heartplot',a.heartPlot,a.fs,10,'#f3bb6a');}else{drawGraph('respplot',[],null);drawGraph('heartplot',[],null);}});
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&app.mode!=='idle')status('Aba em segundo plano. O navegador pode suspender a aquisição; não use intervalos interrompidos.','warn');});
+drawGraph('respplot',[],null);drawGraph('heartplot',[],null);
+// API opcional para auditoria de DSP e testes sintéticos, sem efeito na aquisição.
+window.CardioMotionDSP={analyze,resample,periodic,zpFilter,spectrum,acValues};
+</script>
+</body>
+</html>
